@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汉语口语考试 · 线上练习站</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#1f2733; --sub:#5b6b7f;
+    --brand:#1a73e8; --brand2:#0f9d78; --warm:#e8710a; --line:#e3eaf3;
+    --bad:#d93025; --good:#0f9d78;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.7; -webkit-text-size-adjust:100%;
+  }
+  header{
+    background:linear-gradient(135deg,#1a73e8,#0f9d78); color:#fff;
+    padding:22px 18px 18px;
+  }
+  header h1{margin:0 0 4px; font-size:20px; letter-spacing:.5px}
+  header p{margin:0; font-size:13px; opacity:.92}
+  .toggles{margin-top:14px; display:flex; flex-wrap:wrap; gap:8px}
+  .toggles button{
+    border:1px solid rgba(255,255,255,.6); background:rgba(255,255,255,.14); color:#fff;
+    padding:6px 12px; border-radius:20px; font-size:13px; cursor:pointer;
+  }
+  .toggles button.on{background:#fff; color:#1a73e8; font-weight:600}
+  nav{
+    position:sticky; top:0; z-index:20; display:flex; overflow-x:auto;
+    background:#fff; border-bottom:1px solid var(--line); box-shadow:0 2px 8px rgba(20,50,90,.05);
+  }
+  nav a{
+    flex:0 0 auto; padding:13px 16px; font-size:14px; color:var(--sub); cursor:pointer;
+    border-bottom:3px solid transparent; white-space:nowrap;
+  }
+  nav a.active{color:var(--brand); border-bottom-color:var(--brand); font-weight:600}
+  main{max-width:860px; margin:0 auto; padding:16px 14px 60px}
+  section{display:none}
+  section.active{display:block}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px 15px; margin-bottom:16px; box-shadow:0 1px 3px rgba(20,50,90,.04);
+  }
+  .lesson-head{display:flex; align-items:flex-start; gap:10px; cursor:pointer}
+  .lesson-head h2{margin:0; font-size:17px}
+  .lesson-head .py{color:var(--brand2); font-size:13px; margin-top:2px}
+  .lesson-head .en{color:var(--sub); font-size:12.5px}
+  .chip{
+    flex:0 0 auto; font-size:12px; background:#eaf1fb; color:var(--brand);
+    border-radius:8px; padding:3px 9px; margin-top:3px; font-weight:600;
+  }
+  .body-inner{margin-top:12px; border-top:1px dashed var(--line); padding-top:12px}
+  .collapsed .body-inner{display:none}
+  .narration{color:var(--sub); font-size:13.5px; font-style:italic; margin:6px 0 10px}
+  .turn{margin-bottom:12px; padding-left:2px}
+  .turn .sp{font-weight:700; color:var(--warm); font-size:14px; margin-right:6px}
+  .turn .py{color:var(--brand2); font-size:13px; letter-spacing:.3px; margin:1px 0}
+  .turn .zh{font-size:16.5px; margin:1px 0}
+  .turn .en{color:var(--sub); font-size:13px; margin:1px 0}
+  body.no-py .py{display:none}
+  body.no-en .en{display:none}
+  .play{
+    border:1px solid var(--line); background:#f7fafd; color:var(--brand);
+    border-radius:50%; width:26px; height:26px; line-height:1; cursor:pointer; font-size:12px;
+    vertical-align:middle; margin-left:6px;
+  }
+  .play:hover{background:#e8f0fe}
+  h3.sec{font-size:15px; margin:18px 0 8px; color:var(--ink); border-left:4px solid var(--brand); padding-left:8px}
+  h4.sub{font-size:13.5px; margin:12px 0 6px; color:var(--brand2)}
+  .vocab{width:100%; border-collapse:collapse; font-size:13.5px}
+  .vocab td{border-bottom:1px solid var(--line); padding:6px 4px; vertical-align:top}
+  .vocab td:first-child{font-weight:600; white-space:nowrap}
+  .vocab td:nth-child(2){color:var(--brand2)}
+  .pat{background:#f7fafd; border-left:3px solid var(--brand2); border-radius:6px; padding:8px 11px; margin-bottom:8px; font-size:13.5px}
+  .pat b{color:var(--brand)}
+  .pat .ex{color:var(--ink)}
+  .pat .tr{color:var(--sub); font-size:12.5px}
+  ol.tasks{padding-left:20px; margin:6px 0}
+  ol.tasks li{margin-bottom:9px; font-size:14px}
+  .rec-row{display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap}
+  .btn{
+    border:none; border-radius:9px; padding:7px 13px; font-size:13px; cursor:pointer;
+    background:var(--brand); color:#fff;
+  }
+  .btn.ghost{background:#eef3fa; color:var(--brand)}
+  .btn.rec{background:var(--bad)}
+  .btn.small{padding:5px 10px; font-size:12.5px}
+  .rec-status{font-size:12.5px; color:var(--sub)}
+  audio{height:34px}
+  .tip{background:#fff8ec; border:1px solid #ffe1b3; border-radius:10px; padding:10px 12px; font-size:13px; color:#7a4a00}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  @media(max-width:520px){ .grid{grid-template-columns:1fr} }
+  .pron{background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:10px}
+  .pron h4{margin:0 0 6px; font-size:14px; color:var(--brand)}
+  .pron .w{display:inline-block; background:#f2f7ff; border-radius:7px; padding:4px 9px; margin:3px 6px 3px 0; font-size:14px}
+  .pron .w small{color:var(--sub); display:block; font-size:11.5px}
+  .fix{display:grid; gap:6px; margin-bottom:12px}
+  .fix .row{border-radius:9px; padding:8px 11px; font-size:13.5px}
+  .fix .x{background:#fdecea; color:#8f2b20}
+  .fix .v{background:#e8f6f0; color:#0b6b50}
+  .fix .why{color:var(--sub); font-size:12.5px; background:#f7fafd; border-radius:8px; padding:7px 11px}
+  .timer{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .timer .clock{
+    font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:2px; color:var(--brand);
+  }
+  .steps li{margin-bottom:7px; font-size:13.5px}
+  .score td,.score th{border:1px solid var(--line); padding:6px 8px; font-size:13px; text-align:left}
+  .score th{background:#f2f7ff}
+  .progress{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+  .progress label{background:#eef3fa; border-radius:8px; padding:5px 10px; font-size:13px; cursor:pointer}
+  footer{text-align:center; color:var(--sub); font-size:12px; padding:10px 0 40px}
+  .kbd{background:#eef3fa; border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:12px; color:var(--brand)}
+</style>
+</head>
+<body class="">
+
+<header>
+  <h1>汉语口语考试 · 线上练习站</h1>
+  <p>课文范围：自助游 · 订宾馆 · 住民居 · 暑假计划　｜　看拼音 → 听发音 → 跟读 → 录音 → 模拟考</p>
+  <div class="toggles">
+    <button id="tgPy" class="on">拼音：显示</button>
+    <button id="tgEn">英文对照：隐藏</button>
+    <button id="speakAll">🔊 慢速朗读（0.7）</button>
+  </div>
+</header>
+
+<nav>
+  <a data-tab="lessons" class="active">📖 课文跟读</a>
+  <a data-tab="pron">🗣️ 发音专项</a>
+  <a data-tab="fix">✍️ 纠正英式中文</a>
+  <a data-tab="exam">⏱️ 模拟考试</a>
+  <a data-tab="plan">📅 学习计划</a>
+</nav>
+
+<main>
+  <section id="lessons" class="active"></section>
+  <section id="pron"></section>
+  <section id="fix"></section>
+  <section id="exam"></section>
+  <section id="plan"></section>
+</main>
+
+<footer>一对一汉语口语备考 · 每次练习 15–20 分钟即可</footer>
+
+<script>
+/* ============ 数据区 ============ */
+
+const LESSONS = [
+  {
+    id: 1,
+    title: "还是自助旅游好",
+    py: "Háishì zìzhù lǚyóu hǎo",
+    en: "Self-guided travel is better",
+    focus: "对比观点 + 讲理由",
+    lines: [
+      {sp:"田芳", zh:"大卫，听说你又要去旅行了，是吗？", py:"Dàwèi, tīngshuō nǐ yòu yào qù lǚxíng le, shì ma?", en:"David, I heard you're going on a trip again — is that right?"},
+      {sp:"大卫", zh:"是的，田芳，这次我想去中国的南方看看。", py:"Shì de, Tián Fāng, zhè cì wǒ xiǎng qù Zhōngguó de nánfāng kànkan.", en:"Yes, Tian Fang. This time I'd like to see southern China."},
+      {sp:"田芳", zh:"你怎么去？是跟旅行团一起去吗？", py:"Nǐ zěnme qù? Shì gēn lǚxíngtuán yìqǐ qù ma?", en:"How will you go? Are you going with a tour group?"},
+      {sp:"大卫", zh:"不是，我喜欢自助游，一个人去旅行。", py:"Bú shì, wǒ xǐhuan zìzhùyóu, yí ge rén qù lǚxíng.", en:"No. I like traveling on my own — going by myself."},
+      {sp:"田芳", zh:"你不觉得自助游太麻烦了吗？", py:"Nǐ bù juéde zìzhùyóu tài máfan le ma?", en:"Don't you think traveling by yourself is too much trouble?"},
+      {sp:"田芳", zh:"你要自己买飞机票和火车票，特别是旅游旺季的时候，什么票都难买到。", py:"Nǐ yào zìjǐ mǎi fēijīpiào hé huǒchēpiào, tèbié shì lǚyóu wàngjì de shíhou, shénme piào dōu nán mǎi dào.", en:"You have to buy the plane and train tickets yourself — especially in peak season, tickets of any kind are hard to get."},
+      {sp:"田芳", zh:"你每到一个地方还得自己去找吃住的地方。", py:"Nǐ měi dào yí ge dìfang hái děi zìjǐ qù zhǎo chī zhù de dìfang.", en:"Every place you go, you also have to find your own food and lodging."},
+      {sp:"田芳", zh:"在那儿你什么人也不认识，什么地方都不熟悉。", py:"Zài nàr nǐ shénme rén yě bú rènshi, shénme dìfang dōu bù shúxī.", en:"There you don't know anyone and aren't familiar with any place."},
+      {sp:"田芳", zh:"人生地不熟的，去哪儿玩儿都很不方便。", py:"Rén shēng dì bù shú de, qù nǎr wánr dōu hěn bù fāngbiàn.", en:"Being a stranger in a strange place, it's inconvenient to go anywhere."},
+      {sp:"田芳", zh:"要是跟着旅行团一起去，就没这么多麻烦了，吃、住、行、游他们都给你安排好了。", py:"Yàoshi gēnzhe lǚxíngtuán yìqǐ qù, jiù méi zhème duō máfan le, chī, zhù, xíng, yóu tāmen dōu gěi nǐ ānpái hǎo le.", en:"If you go with a tour group, there won't be so much trouble — meals, lodging, transport and sightseeing are all arranged for you."},
+      {sp:"田芳", zh:"你只要交了钱，就什么都不用管了，多方便啊！", py:"Nǐ zhǐyào jiāo le qián, jiù shénme dōu búyòng guǎn le, duō fāngbiàn a!", en:"As long as you pay, you don't have to worry about anything — how convenient!"},
+      {sp:"大卫", zh:"我可不喜欢跟旅行团走，什么都得听旅行社的安排，太不自由了。", py:"Wǒ kě bù xǐhuan gēn lǚxíngtuán zǒu, shénme dōu děi tīng lǚxíngshè de ānpái, tài bú zìyóu le.", en:"I don't like going with a tour group; everything follows the agency's arrangements — too restrictive."},
+      {sp:"大卫", zh:"他们常常一天要游览好几个地方，就跟赶火车一样，什么地方都玩儿不好。", py:"Tāmen chángcháng yì tiān yào yóulǎn hǎo jǐ ge dìfang, jiù gēn gǎn huǒchē yíyàng, shénme dìfang dōu wánr bù hǎo.", en:"They often visit several places in a day, just like rushing to catch a train — you can't enjoy any place well."},
+      {sp:"大卫", zh:"我自己旅行，想去哪儿就去哪儿，想在一个地方玩儿多长时间就玩儿多长时间。", py:"Wǒ zìjǐ lǚxíng, xiǎng qù nǎr jiù qù nǎr, xiǎng zài yí ge dìfang wánr duō cháng shíjiān jiù wánr duō cháng shíjiān.", en:"When I travel by myself, I go wherever I want and stay as long as I want in one place."},
+      {sp:"大卫", zh:"吃、住也可以自己决定，自由多了。", py:"Chī, zhù yě kěyǐ zìjǐ juédìng, zìyóu duō le.", en:"I can decide my own meals and lodging too — much freer."},
+      {sp:"田芳", zh:"可是旅行社能买到打折的飞机票和火车票，住饭店也很便宜。你自己买就要贵多了。", py:"Kěshì lǚxíngshè néng mǎi dào dǎzhé de fēijīpiào hé huǒchēpiào, zhù fàndiàn yě hěn piányi. Nǐ zìjǐ mǎi jiù yào guì duō le.", en:"But travel agencies can get discounted plane and train tickets, and hotels are cheap too. Buying on your own costs much more."},
+      {sp:"大卫", zh:"我可以在网上找到最便宜的旅店和饭馆，有的地方还能租到自行车，自己骑着自行车到处逛逛，更有意思。", py:"Wǒ kěyǐ zài wǎngshang zhǎo dào zuì piányi de lǚdiàn hé fànguǎn, yǒude dìfang hái néng zū dào zìxíngchē, zìjǐ qízhe zìxíngchē dàochù guàngguang, gèng yǒu yìsi.", en:"I can find the cheapest inns and restaurants online; in some places you can even rent a bicycle and ride around — much more interesting."},
+      {sp:"大卫", zh:"如果计划得好，自助游也能省不少钱呢！", py:"Rúguǒ jìhuà de hǎo, zìzhùyóu yě néng shěng bù shǎo qián ne!", en:"If you plan well, self-guided travel can save quite a bit of money too!"},
+      {sp:"田芳", zh:"看来还是自助旅游好啊！不过一个人旅行可要注意安全！", py:"Kànlái háishì zìzhù lǚyóu hǎo a! Búguò yí ge rén lǚxíng kě yào zhùyì ānquán!", en:"It seems self-guided travel really is better! But do be careful about safety traveling alone!"},
+      {sp:"大卫", zh:"那是当然的啦！", py:"Nà shì dāngrán de la!", en:"Of course!"}
+    ],
+    vocab: [
+      ["自助游","zìzhùyóu","self-guided travel"],
+      ["旅行团","lǚxíngtuán","tour group"],
+      ["旅行社","lǚxíngshè","travel agency"],
+      ["旺季","wàngjì","peak season"],
+      ["人生地不熟","rén shēng dì bù shú","a stranger in a strange place"],
+      ["麻烦","máfan","troublesome; trouble"],
+      ["自由","zìyóu","free; freedom"],
+      ["打折","dǎzhé","give a discount"],
+      ["省","shěng","save (money)"],
+      ["租","zū","rent"]
+    ],
+    patterns: [
+      {p:"要是……就……", py:"yàoshi…jiù…", tr:"if… then…", ex:"要是跟着旅行团一起去，就没这么多麻烦了。"},
+      {p:"只要……就……", py:"zhǐyào…jiù…", tr:"as long as… then…", ex:"你只要交了钱，就什么都不用管了。"},
+      {p:"跟……一样", py:"gēn… yíyàng", tr:"just like…", ex:"就跟赶火车一样。"},
+      {p:"想去哪儿就去哪儿", py:"xiǎng qù nǎr jiù qù nǎr", tr:"go wherever one likes", ex:"我自己旅行，想去哪儿就去哪儿。"}
+    ],
+    tasks: [
+      "朗读：田芳从“人生地不熟的”读到“多方便啊！”（注意“人生地不熟”rén shēng dì bù shú）。",
+      "角色扮演：你是大卫，说出你为什么喜欢自助游，要用上“想去哪儿就去哪儿”。",
+      "回答：你喜欢自助游还是跟团游？为什么？请用“要是……就……”。"
+    ]
+  },
+  {
+    id: 2,
+    title: "订宾馆",
+    py: "Dìng bīnguǎn",
+    en: "Booking a hotel",
+    focus: "商量 + 提出条件",
+    narration: "马克跟小林在网上商量订宾馆的事。",
+    lines: [
+      {sp:"小林", zh:"马克，这个季节是西双版纳的旅游旺季，我们最好提前订好酒店。", py:"Mǎkè, zhège jìjié shì Xīshuāngbǎnnà de lǚyóu wàngjì, wǒmen zuìhǎo tíqián dìng hǎo jiǔdiàn.", en:"Mark, this season is the peak tourist season in Xishuangbanna — we'd better book the hotel in advance."},
+      {sp:"马克", zh:"行。网上的攻略说有个叫“十一家房客”的民居不错，建筑有一百年历史了，交通便利。", py:"Xíng. Wǎngshang de gōnglüè shuō yǒu ge jiào “Shíyī Jiā Fángkè” de mínjū búcuò, jiànzhù yǒu yì bǎi nián lìshǐ le, jiāotōng biànlì.", en:"OK. The online guide says there's a guesthouse called “Eleven Tenants” that's good — a hundred-year-old building, convenient transport."},
+      {sp:"马克", zh:"我想住民居，以便更多地体验当地的生活。你看呢？", py:"Wǒ xiǎng zhù mínjū, yǐbiàn gèng duō de tǐyàn dāngdì de shēnghuó. Nǐ kàn ne?", en:"I want to stay in a guesthouse so that I can experience local life more. What do you think?"},
+      {sp:"小林", zh:"（搜了一下）这家民居没有叫早、洗衣等服务，还有人说不得不自己准备洗漱用具，比不上快捷酒店方便，你觉得行吗？", py:"(sōu le yíxià) Zhè jiā mínjū méiyǒu jiàozǎo, xǐyī děng fúwù, hái yǒu rén shuō bùdébù zìjǐ zhǔnbèi xǐshù yòngjù, bǐ bú shàng kuàijié jiǔdiàn fāngbiàn, nǐ juéde xíng ma?", en:"(after a quick search) This guesthouse has no wake-up call, laundry or other services; some say you even have to bring your own toiletries — not as convenient as a budget hotel. Do you think it's OK?"},
+      {sp:"马克", zh:"不方便就不方便吧，能体验当地的生活就行。", py:"Bù fāngbiàn jiù bù fāngbiàn ba, néng tǐyàn dāngdì de shēnghuó jiù xíng.", en:"If it's inconvenient, so be it — as long as I can experience local life."}
+    ],
+    vocab: [
+      ["攻略","gōnglüè","travel guide / tips"],
+      ["民居","mínjū","local-style guesthouse"],
+      ["以便","yǐbiàn","so that; in order to"],
+      ["叫早","jiàozǎo","wake-up call (service)"],
+      ["不得不","bùdébù","have no choice but to"],
+      ["洗漱用具","xǐshù yòngjù","toiletries"],
+      ["比不上","bǐ bú shàng","not as good as; can't compare"],
+      ["快捷酒店","kuàijié jiǔdiàn","budget / express hotel"],
+      ["体验","tǐyàn","experience (v./n.)"]
+    ],
+    patterns: [
+      {p:"以便", py:"yǐbiàn", tr:"so that — purpose", ex:"我想住民居，以便更多地体验当地的生活。"},
+      {p:"不得不", py:"bùdébù", tr:"have to (no choice)", ex:"不得不自己准备洗漱用具。"},
+      {p:"比不上", py:"bǐ bú shàng", tr:"not as… as", ex:"比不上快捷酒店方便。"},
+      {p:"A 就 A 吧", py:"A jiù A ba", tr:"concession: “if it's A, so be it”", ex:"不方便就不方便吧。"}
+    ],
+    tasks: [
+      "朗读：小林从“这家民居没有”读到“你觉得行吗？”。",
+      "造句：用“以便”说一句你打算做的事（例如：我想早点订票，以便……）。",
+      "回答：你旅游时喜欢住什么样的地方？为什么？"
+    ]
+  },
+  {
+    id: 3,
+    title: "住进民居",
+    py: "Zhù jìn mínjū",
+    en: "Moving into the guesthouse",
+    focus: "表达感受 + 庆幸",
+    narration: "小林和马克到了西双版纳，住进了民居。",
+    lines: [
+      {sp:"马克", zh:"小林，这家民居简直太棒了，住在这里，就跟回到了一百年前一样。", py:"Xiǎolín, zhè jiā mínjū jiǎnzhí tài bàng le, zhù zài zhèlǐ, jiù gēn huídào le yì bǎi nián qián yíyàng.", en:"Xiaolin, this guesthouse is simply wonderful — staying here is just like going back a hundred years."},
+      {sp:"小林", zh:"是啊，幸亏听了你的话，我在路上还一直担心呢。一般民居看起来没有网上漂亮，我直到现在才放心。", py:"Shì a, xìngkuī tīng le nǐ de huà, wǒ zài lùshang hái yìzhí dānxīn ne. Yìbān mínjū kàn qǐlái méiyǒu wǎngshang piàoliang, wǒ zhídào xiànzài cái fàngxīn.", en:"Yeah — luckily I listened to you; I was worried the whole way. Guesthouses usually don't look as nice as online. I'm only reassured now."},
+      {sp:"马克", zh:"你应该相信我，我旅游经验可丰富了。", py:"Nǐ yīnggāi xiāngxìn wǒ, wǒ lǚyóu jīngyàn kě fēngfù le.", en:"You should trust me — I'm quite experienced at traveling."},
+      {sp:"小林", zh:"看出来了，你简直就是个“中国通”，我太佩服你了！", py:"Kàn chūlái le, nǐ jiǎnzhí jiù shì ge “Zhōngguó tōng”, wǒ tài pèifú nǐ le!", en:"I can tell — you're simply a “China hand”! I really admire you!"}
+    ],
+    vocab: [
+      ["简直","jiǎnzhí","simply; just"],
+      ["幸亏","xìngkuī","luckily; fortunately"],
+      ["担心","dānxīn","worry"],
+      ["直到……才……","zhídào… cái…","not until… did…"],
+      ["中国通","Zhōngguó tōng","China hand (expert on China)"],
+      ["佩服","pèifú","admire"],
+      ["经验","jīngyàn","experience"]
+    ],
+    patterns: [
+      {p:"简直", py:"jiǎnzhí", tr:"simply; really", ex:"这家民居简直太棒了。"},
+      {p:"幸亏", py:"xìngkuī", tr:"luckily", ex:"幸亏听了你的话。"},
+      {p:"直到……才……", py:"zhídào… cái…", tr:"not until…", ex:"我直到现在才放心。"},
+      {p:"就跟……一样", py:"jiù gēn… yíyàng", tr:"just like…", ex:"就跟回到了一百年前一样。"}
+    ],
+    tasks: [
+      "朗读：马克说“这家民居简直太棒了……”。",
+      "造句：用“幸亏……”说一件你庆幸发生的事。",
+      "回答：你有没有“白担心一场”的经历？后来怎么样？"
+    ]
+  },
+  {
+    id: 4,
+    title: "暑假计划",
+    py: "Shǔjià jìhuà",
+    en: "Summer vacation plans",
+    focus: "说计划 + 表达愿望",
+    narration: "暑假快要到了……",
+    lines: [
+      {sp:"王朋", zh:"李友，时间过得真快，马上就要放假了，我们的同学，有的去暑期班学习，有的去公司实习，有的回家打工，你有什么计划？", py:"Lǐ Yǒu, shíjiān guò de zhēn kuài, mǎshàng jiù yào fàngjià le, wǒmen de tóngxué, yǒude qù shǔqībān xuéxí, yǒude qù gōngsī shíxí, yǒude huí jiā dǎgōng, nǐ yǒu shénme jìhuà?", en:"Li You, time flies — the vacation is about to start. Some of our classmates go to summer classes, some intern at companies, some work at home. What are your plans?"},
+      {sp:"李友", zh:"我还没有想好。你呢，王朋？", py:"Wǒ hái méiyǒu xiǎng hǎo. Nǐ ne, Wáng Péng?", en:"I haven't decided yet. How about you, Wang Peng?"},
+      {sp:"王朋", zh:"我暑假打算回北京去看父母。", py:"Wǒ shǔjià dǎsuàn huí Běijīng qù kàn fùmǔ.", en:"I plan to go back to Beijing to see my parents this summer."},
+      {sp:"李友", zh:"是吗？我听说北京这个城市很有意思。", py:"Shì ma? Wǒ tīngshuō Běijīng zhège chéngshì hěn yǒu yìsi.", en:"Really? I've heard Beijing is a very interesting city."},
+      {sp:"王朋", zh:"当然。北京是中国的首都，也是中国的政治、文化中心，有很多名胜古迹。", py:"Dāngrán. Běijīng shì Zhōngguó de shǒudū, yě shì Zhōngguó de zhèngzhì, wénhuà zhōngxīn, yǒu hěn duō míngshèng gǔjì.", en:"Of course. Beijing is China's capital and its political and cultural center, with many places of historic interest."},
+      {sp:"李友", zh:"对啊，长城很有名。", py:"Duì a, Chángchéng hěn yǒumíng.", en:"Right — the Great Wall is very famous."},
+      {sp:"王朋", zh:"还有，北京的好饭馆多得不得了。", py:"Hái yǒu, Běijīng de hǎo fànguǎn duō de bùdéliǎo.", en:"Also, Beijing has no end of good restaurants."},
+      {sp:"李友", zh:"真的？我去过香港、台北，还没去过北京，要是能去北京就好了。", py:"Zhēn de? Wǒ qù guo Xiānggǎng, Táiběi, hái méi qù guo Běijīng, yàoshi néng qù Běijīng jiù hǎo le.", en:"Really? I've been to Hong Kong and Taipei but never to Beijing. If only I could go to Beijing!"},
+      {sp:"王朋", zh:"那你跟我一起回去吧，我当你的导游。", py:"Nà nǐ gēn wǒ yìqǐ huíqù ba, wǒ dāng nǐ de dǎoyóu.", en:"Then come back with me — I'll be your guide."},
+      {sp:"李友", zh:"真的吗？那太好了！护照我已经有了，我得赶快办签证。", py:"Zhēn de ma? Nà tài hǎo le! Hùzhào wǒ yǐjīng yǒu le, wǒ děi gǎnkuài bàn qiānzhèng.", en:"Really? That's great! I already have a passport — I need to get a visa quickly."},
+      {sp:"王朋", zh:"那我马上给旅行社打电话订飞机票。", py:"Nà wǒ mǎshàng gěi lǚxíngshè dǎ diànhuà dìng fēijīpiào.", en:"Then I'll call the travel agency right away to book the plane tickets."}
+    ],
+    vocab: [
+      ["暑期班","shǔqībān","summer class"],
+      ["实习","shíxí","internship; to intern"],
+      ["打工","dǎgōng","do part-time work"],
+      ["首都","shǒudū","capital (city)"],
+      ["名胜古迹","míngshèng gǔjì","scenic spots and historic sites"],
+      ["导游","dǎoyóu","tour guide"],
+      ["护照","hùzhào","passport"],
+      ["签证","qiānzhèng","visa"]
+    ],
+    patterns: [
+      {p:"有的……有的……有的……", py:"yǒude… yǒude… yǒude…", tr:"some… some… some…", ex:"有的去暑期班学习，有的去公司实习，有的回家打工。"},
+      {p:"要是……就好了", py:"yàoshi… jiù hǎo le", tr:"if only…", ex:"要是能去北京就好了。"},
+      {p:"……得不得了", py:"…de bùdéliǎo", tr:"extremely…", ex:"北京的好饭馆多得不得了。"},
+      {p:"打算", py:"dǎsuàn", tr:"plan to", ex:"我暑假打算回北京去看父母。"}
+    ],
+    tasks: [
+      "朗读：王朋说“时间过得真快……你有什么计划？”。",
+      "造句：用“有的……有的……有的……”说说你们班同学假期的打算。",
+      "回答：如果放假，你最想做什么？请用“要是……就好了”。"
+    ]
+  }
+];
+
+const PRON = [
+  {
+    h:"四声练习（先单字，再进词）",
+    words:[["妈","mā (1声 · 平)"],["麻","má (2声 · 升)"],["马","mǎ (3声 · 降升)"],["骂","mà (4声 · 降)"]],
+    tip:"英语母语者最容易把 3 声读成 2 声。3 声要“先降后升”，像叹气后再挑起来；在句子里常读成“半三声”，只需低沉即可。"
+  },
+  {
+    h:"ü 音：嘴要向前撮圆（不是 u）",
+    words:[["旅游","lǚyóu"],["绿","lǜ"],["女","nǚ"],["去","qù"]],
+    tip:"发 ü 时嘴唇撮成小圆、舌尖抵下齿；发 u 时嘴唇更松。lǚ / lù 不分，是英语母语者的高频错。"
+  },
+  {
+    h:"翘舌音 zh / ch / sh（舌尖上翘）",
+    words:[["十","shí"],["中国","Zhōngguó"],["住","zhù"],["吃","chī"]],
+    tip:"“十”是 shí（二声），别读成 shī。翘舌时舌尖轻碰上颚前部，别用英语的 r 或 j 代替。"
+  },
+  {
+    h:"j / q / x（舌面前、接近齿龈）",
+    words:[["觉得","juéde"],["简直","jiǎnzhí"],["机票","jīpiào"],["熟悉","shúxī"]],
+    tip:"j/q/x 后面永远跟 i、ü 类韵母，不跟 a/o/e 直接拼；发音点比 zh/ch/sh 更靠前。"
+  },
+  {
+    h:"前后鼻音 an / ang",
+    words:[["南方","nánfāng"],["香港","Xiānggǎng"],["长城","Chángchéng"],["旺季","wàngjì"]],
+    tip:"an 舌尖收尾，ang 舌根收尾、带鼻腔共鸣。区分不了时，先夸张地拉长尾音来找感觉。"
+  }
+];
+
+const FIXES = [
+  {
+    x:"我下个暑假将去北京看我父母。",
+    v:"明年夏天我要去北京看我父母。",
+    why:"英语 “I will go…” 直译成“将去”，中文口语说“要／打算”。时间状语放句首最自然。"
+  },
+  {
+    x:"自助游是非常麻烦的。",
+    v:"自助游很麻烦。",
+    why:"英语 be + 形容词 被直译成“是……的”。中文形容一件事，直接用“很 + 形容词”就行，“是……的”只强调已发生事实。"
+  },
+  {
+    x:"我做出了一个决定，进行旅行。",
+    v:"我决定了，我要去旅行。",
+    why:"英语名词化（make a decision / do travel）在中文里是书面腔。口语多用动词：“决定”“去旅行”。"
+  },
+  {
+    x:"我有一个计划去旅行跟我的朋友。",
+    v:"我打算跟我的朋友一起去旅行。",
+    why:"两个问题：①英语 make a plan 直译成“有一个计划”，中文说“打算”；②“跟某人一起”要放在动词前，不能跟在动词后。"
+  },
+  {
+    x:"这些票是被很难买的。",
+    v:"这些票很难买。",
+    why:"英语被动 be hard to buy 直译成“被……”。中文口语很少用被字句，直接说“难买”即可。"
+  }
+];
+
+const PLAN = [
+  {d:"周一到周五｜每天 15 分钟", items:["5 分钟：听一课课文（慢速），跟读 2 遍","5 分钟：录音 1 段，回听对比","5 分钟：做 1 组发音专项或 1 组纠错"]},
+  {d:"周二 / 周四｜加练", items:["用课文句型造 3 个自己的句子，录音发给老师","把当天的 1 个英式中文改写成地道说法"]},
+  {d:"周六｜整课复习", items:["选 1 课做“模拟考试”整流程","对照评分表自评，标出最大问题 1 个"]},
+  {d:"周日｜休息 / 轻量", items:["只做慢速朗读 10 分钟，保持语感","听上周录音，找 1 个进步点"]}
+];
+
+/* ============ 工具函数 ============ */
+
+let ttsRate = 0.7;
+
+function speak(text, rate){
+  if(!('speechSynthesis' in window)){
+    alert('这个浏览器不支持朗读，请用 Chrome / Edge / Safari 打开。');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  u.rate = (typeof rate === 'number') ? rate : ttsRate;
+  const zhVoice = speechSynthesis.getVoices().find(v => /zh|Chinese/i.test(v.lang));
+  if(zhVoice) u.voice = zhVoice;
+  speechSynthesis.speak(u);
+}
+
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+/* ============ 录音 ============ */
+
+function attachRecorder(container){
+  const row = el('div', 'rec-row');
+  const btn = el('button', 'btn rec small', '🎙️ 开始录音');
+  const status = el('span', 'rec-status', '按住说完再点停止');
+  row.appendChild(btn); row.appendChild(status);
+  container.appendChild(row);
+
+  let recorder = null, chunks = [], audioEl = null, url = null;
+
+  btn.addEventListener('click', async () => {
+    if(recorder && recorder.state === 'recording'){
+      recorder.stop();
+      return;
+    }
+    if(!navigator.mediaDevices || !window.MediaRecorder){
+      status.textContent = '⚠️ 此环境不支持录音，请用 https 网址在手机/电脑上打开再试。';
+      return;
+    }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      recorder = new MediaRecorder(stream);
+      chunks = [];
+      recorder.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        if(url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(new Blob(chunks, {type:'audio/webm'}));
+        if(audioEl) audioEl.remove();
+        audioEl = document.createElement('audio');
+        audioEl.controls = true; audioEl.src = url;
+        row.appendChild(audioEl);
+        btn.textContent = '🔁 重新录音';
+        btn.className = 'btn ghost small';
+        status.textContent = '听一听，再录一遍更好 👂';
+      };
+      recorder.start();
+      btn.textContent = '⏹ 停止录音';
+      btn.className = 'btn small';
+      status.textContent = '正在录音……';
+    }catch(err){
+      status.textContent = '⚠️ 无法使用麦克风（需要 https 网址）。可先跳过录音，直接朗读。';
+    }
+  });
+}
+
+/* ============ 渲染：课文 ============ */
+
+function renderLessons(){
+  const wrap = document.getElementById('lessons');
+  wrap.innerHTML = '';
+
+  const tip = el('div', 'tip',
+    '💡 <b>怎么用：</b>先只看拼音读出声音 → 点 🔊 听标准发音 → 再跟着读一遍 → 点“开始录音”说给自己听。英文对照默认隐藏，读完一段再打开检查意思，避免先想英文再翻成中文。');
+  wrap.appendChild(tip);
+
+  LESSONS.forEach(ls => {
+    const card = el('div', 'card');
+    const head = el('div', 'lesson-head',
+      '<span class="chip">课文 ' + ls.id + '</span>' +
+      '<div><h2>' + ls.title + '</h2>' +
+      '<div class="py">' + ls.py + '</div>' +
+      '<div class="en">' + ls.en + ' · 考点：' + ls.focus + '</div></div>');
+    head.addEventListener('click', () => card.classList.toggle('collapsed'));
+    card.appendChild(head);
+
+    const inner = el('div', 'body-inner');
+
+    if(ls.narration){
+      inner.appendChild(el('div', 'narration', '（' + ls.narration + '）'));
+    }
+
+    ls.lines.forEach(line => {
+      const turn = el('div', 'turn');
+      turn.appendChild(el('div', 'py', line.py + ' <button class="play" title="听这句">🔊</button>'));
+      turn.querySelector('.play').addEventListener('click', () => speak(line.zh, ttsRate));
+      turn.appendChild(el('div', 'zh', '<span class="sp">' + line.sp + '：</span>' + line.zh));
+      turn.appendChild(el('div', 'en', line.en));
+      inner.appendChild(turn);
+    });
+
+    // 全文朗读
+    const playAll = el('button', 'btn ghost small', '🔊 朗读整篇（当前速度）');
+    playAll.addEventListener('click', () => speak(ls.lines.map(l => l.zh).join('。'), ttsRate));
+    const playSlow = el('button', 'btn ghost small', '🐢 逐句慢读（0.6）');
+    playSlow.addEventListener('click', () => speak(ls.lines.map(l => l.zh).join('。'), 0.6));
+    const bar = el('div', 'rec-row');
+    bar.appendChild(playAll); bar.appendChild(playSlow);
+    inner.appendChild(bar);
+
+    // 词汇
+    inner.appendChild(el('h3', 'sec', '📌 重点词汇'));
+    let table = '<table class="vocab">';
+    ls.vocab.forEach(v => {
+      table += '<tr><td>' + v[0] + '</td><td>' + v[1] + '</td><td class="en">' + v[2] + '</td></tr>';
+    });
+    table += '</table>';
+    inner.appendChild(el('div', '', table));
+
+    // 句型
+    inner.appendChild(el('h3', 'sec', '🧩 必考句型'));
+    ls.patterns.forEach(p => {
+      inner.appendChild(el('div', 'pat',
+        '<b>' + p.p + '</b>　<span style="color:#0f9d78">' + p.py + '</span><br>' +
+        '<span class="ex">' + p.ex + '</span><br>' +
+        '<span class="tr">' + p.tr + '</span>'));
+    });
+
+    // 口语任务
+    inner.appendChild(el('h3', 'sec', '🎤 口语任务（录音）'));
+    const ol = el('ol', 'tasks');
+    ls.tasks.forEach(t => {
+      const li = el('li', '', t);
+      ol.appendChild(li);
+    });
+    inner.appendChild(ol);
+    attachRecorder(inner);
+
+    // 完成打卡
+    const done = el('label', '', '');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = localStorage.getItem('done_' + ls.id) === '1';
+    cb.addEventListener('change', () => localStorage.setItem('done_' + ls.id, cb.checked ? '1' : '0'));
+    done.appendChild(cb);
+    done.appendChild(document.createTextNode(' 我已练过这一课'));
+    inner.appendChild(el('h3', 'sec', '✅ 打卡'));
+    inner.appendChild(done);
+
+    card.appendChild(inner);
+    wrap.appendChild(card);
+  });
+}
+
+/* ============ 渲染：发音 ============ */
+
+function renderPron(){
+  const wrap = document.getElementById('pron');
+  wrap.innerHTML = '';
+  wrap.appendChild(el('div', 'tip', '💡 每天挑 1–2 组练 10 分钟。先点单词听发音，再自己录音对比；重点是 ü、翘舌音和声调。'));
+  PRON.forEach(g => {
+    const box = el('div', 'pron');
+    box.appendChild(el('h4', '', g.h));
+    const w = el('div', '');
+    g.words.forEach(pair => {
+      const span = el('span', 'w', '<span class="zh">' + pair[0] + '</span><small>' + pair[1] + '</small>');
+      span.style.cursor = 'pointer';
+      span.title = '点击听发音';
+      span.addEventListener('click', () => speak(pair[0], 0.7));
+      w.appendChild(span);
+    });
+    box.appendChild(w);
+    box.appendChild(el('div', 'pat', g.tip));
+    wrap.appendChild(box);
+  });
+}
+
+/* ============ 渲染：纠错 ============ */
+
+function renderFix(){
+  const wrap = document.getElementById('fix');
+  wrap.innerHTML = '';
+  wrap.appendChild(el('div', 'tip', '💡 这些是“英式中文”的高频句子。先自己读一遍左边的说法，再对照右边地道说法，然后造句录音。'));
+  FIXES.forEach((f, i) => {
+    const box = el('div', 'card');
+    box.appendChild(el('h4', 'sub', '第 ' + (i+1) + ' 组'));
+    const g = el('div', 'fix');
+    g.appendChild(el('div', 'row x', '❌ ' + f.x));
+    g.appendChild(el('div', 'row v', '✅ ' + f.v));
+    g.appendChild(el('div', 'why', '为什么：' + f.why));
+    box.appendChild(g);
+    wrap.appendChild(box);
+  });
+}
+
+/* ============ 渲染：模拟考试 ============ */
+
+function renderExam(){
+  const wrap = document.getElementById('exam');
+  wrap.innerHTML = '';
+
+  const timerCard = el('div', 'card');
+  timerCard.appendChild(el('h3', 'sec', '⏱️ 计时器'));
+  const t = el('div', 'timer');
+  const clock = el('div', 'clock', '03:00');
+  const start = el('button', 'btn', '▶ 开始');
+  const pause = el('button', 'btn ghost', '⏸ 暂停');
+  const reset = el('button', 'btn ghost', '↺ 重置');
+  const sel = document.createElement('select');
+  sel.style.cssText = 'padding:7px 10px;border-radius:8px;border:1px solid #e3eaf3;font-size:13px';
+  [['热身 3 分钟',3],['朗读 3 分钟',3],['问答 5 分钟',5],['话题陈述 2 分钟',2],['整场 12 分钟',12]].forEach(o => {
+    const op = document.createElement('option'); op.value = o[1]; op.textContent = o[0]; sel.appendChild(op);
+  });
+  t.appendChild(sel); t.appendChild(clock); t.appendChild(start); t.appendChild(pause); t.appendChild(reset);
+  timerCard.appendChild(t);
+
+  let remain = 180, running = false, id = null;
+  function show(){ const m = String(Math.floor(remain/60)).padStart(2,'0'); const s = String(remain%60).padStart(2,'0'); clock.textContent = m + ':' + s; }
+  function tick(){ if(remain > 0){ remain--; show(); } else { clearInterval(id); running = false; speak('时间到了，请停下来。', 1); clock.style.color = '#d93025'; } }
+  sel.addEventListener('change', () => { remain = parseInt(sel.value,10)*60; show(); clock.style.color = '#1a73e8'; });
+  start.addEventListener('click', () => { if(running) return; running = true; clock.style.color = '#1a73e8'; id = setInterval(tick, 1000); });
+  pause.addEventListener('click', () => { running = false; clearInterval(id); });
+  reset.addEventListener('click', () => { running = false; clearInterval(id); remain = parseInt(sel.value,10)*60; clock.style.color = '#1a73e8'; show(); });
+  show();
+  wrap.appendChild(timerCard);
+
+  const flow = el('div', 'card');
+  flow.appendChild(el('h3', 'sec', '📋 考试流程（建议 12 分钟）'));
+  flow.appendChild(el('ol', 'steps',
+    '<li><b>热身 3 分钟</b>：问候 + 简单问答（今天怎么样？你喜欢旅行吗？）</li>' +
+    '<li><b>朗读 3 分钟</b>：随机抽 1 课，先慢速读一遍，再正常速度读一遍。</li>' +
+    '<li><b>回答 5 分钟</b>：老师问 4–5 个问题（见下），学生用课文句型答。</li>' +
+    '<li><b>话题陈述 2 分钟</b>：就“我的旅行计划”说 6–8 句。</li>' +
+    '<li><b>反馈 2 分钟</b>：只纠 1–2 个最重要的问题。</li>'));
+  wrap.appendChild(flow);
+
+  const qs = el('div', 'card');
+  qs.appendChild(el('h3', 'sec', '❓ 问答题库（老师用 / 学生自测）'));
+  qs.appendChild(el('ol', 'tasks',
+    '<li>你喜欢自助游还是跟团游？为什么？</li>' +
+    '<li>你去过哪些地方？哪一次印象最深？</li>' +
+    '<li>如果想住得舒服，你会选民居还是酒店？</li>' +
+    '<li>讲讲一次你“白担心一场”的经历。</li>' +
+    '<li>放假的时候你一般做什么？</li>' +
+    '<li>你最想去哪个城市？为什么？</li>' +
+    '<li>如果现在能去旅行，你会去哪儿？请用“要是……就好了”。</li>'));
+  wrap.appendChild(qs);
+
+  const score = el('div', 'card');
+  score.appendChild(el('h3', 'sec', '📝 评分表（每次只重点纠一项）'));
+  score.appendChild(el('div', '',
+    '<table class="score">' +
+    '<tr><th>维度</th><th>观察点</th><th>本次得分 /5</th></tr>' +
+    '<tr><td>语音语调</td><td>声调、ü、翘舌音</td><td></td></tr>' +
+    '<tr><td>词汇</td><td>是否用上课文重点词</td><td></td></tr>' +
+    '<tr><td>语法</td><td>是否出现英式中文</td><td></td></tr>' +
+    '<tr><td>连贯性</td><td>能否成句、少停顿</td><td></td></tr>' +
+    '</table>'));
+  wrap.appendChild(score);
+}
+
+/* ============ 渲染：学习计划 ============ */
+
+function renderPlan(){
+  const wrap = document.getElementById('plan');
+  wrap.innerHTML = '';
+  wrap.appendChild(el('div', 'tip', '💡 学生中文基础偏弱，靠翻译学习，练习要“短、频、有录音”。每天 15 分钟比一周一次 2 小时有效得多。'));
+  PLAN.forEach(p => {
+    const box = el('div', 'card');
+    box.appendChild(el('h4', 'sub', p.d));
+    const ul = el('ul', 'steps');
+    p.items.forEach(it => ul.appendChild(el('li', '', it)));
+    box.appendChild(ul);
+    wrap.appendChild(box);
+  });
+  const box = el('div', 'card');
+  box.appendChild(el('h4', 'sub', '🎯 本次考试目标（4 周）'));
+  box.appendChild(el('ol', 'steps',
+    '<li>课本 4 篇课文都能用正常速度朗读，错音明显减少。</li>' +
+    '<li>能不看拼音说 5–6 句自己的旅行计划。</li>' +
+    '<li>把最常见的 5 个英式中文句子改对。</li>' +
+    '<li>ü、翘舌音、3 声这 3 类发音错误显著减少。</li>'));
+  wrap.appendChild(box);
+}
+
+/* ============ 交互 ============ */
+
+function initTabs(){
+  const links = document.querySelectorAll('nav a');
+  links.forEach(a => {
+    a.addEventListener('click', () => {
+      links.forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.getElementById(a.dataset.tab).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+}
+
+function initToggles(){
+  const tgPy = document.getElementById('tgPy');
+  const tgEn = document.getElementById('tgEn');
+  tgPy.addEventListener('click', () => {
+    const hidden = document.body.classList.toggle('no-py');
+    tgPy.textContent = '拼音：' + (hidden ? '隐藏' : '显示');
+    tgPy.classList.toggle('on', !hidden);
+  });
+  tgEn.addEventListener('click', () => {
+    const shown = document.body.classList.toggle('no-en') ? false : true;
+    // no-en 类存在表示隐藏
+    const isHidden = document.body.classList.contains('no-en');
+    tgEn.textContent = '英文对照：' + (isHidden ? '隐藏' : '显示');
+    tgEn.classList.toggle('on', !isHidden);
+  });
+  // 默认隐藏英文
+  document.body.classList.add('no-en');
+  tgEn.textContent = '英文对照：隐藏';
+  document.getElementById('speakAll').addEventListener('click', () => {
+    const all = LESSONS.map(l => l.lines.map(x => x.zh).join('。')).join('。');
+    speak(all, 0.7);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderLessons();
+  renderPron();
+  renderFix();
+  renderExam();
+  renderPlan();
+  initTabs();
+  initToggles();
+  if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged = () => {}; }
+});
+</script>
+</body>
+</html>
