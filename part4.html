@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汉语口语考试练习站 ⑤ · 购物与教育</title>
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<style>
+  :root{
+    --ink:#1b2430; --sub:#57687b; --line:#e2eaf4;
+    --brand:rgb(26,115,232); --brand-rgb:26,115,232;
+    --brand2:rgb(15,157,120); --brand2-rgb:15,157,120;
+    --warm:#e8710a; --bad:rgb(200,40,40); --bad-rgb:200,40,40;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink); line-height:1.7;
+    -webkit-text-size-adjust:100%;
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    background:
+      radial-gradient(900px 420px at 12% -8%, rgba(26,115,232,.10), transparent 62%),
+      radial-gradient(760px 400px at 92% 4%, rgba(15,157,120,.10), transparent 60%),
+      linear-gradient(180deg,#eff5fd 0%,#fbfaf5 46%,#f2f7ff 100%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:0 14px}
+
+  .hero{padding:26px 0 20px}
+  .hero h1{
+    margin:0; font-size:clamp(25px,6.4vw,38px); line-height:1.15; letter-spacing:.5px;
+    font-family:"Songti SC","STSong","SimSun",Georgia,serif; font-weight:700; color:#12304f;
+  }
+  .hero .sub{margin:8px 0 0; font-size:14px; color:var(--sub)}
+  .hero .scope{
+    display:inline-block; margin-top:12px; font-size:12.5px; letter-spacing:.6px;
+    background:rgba(var(--brand-rgb),.10); color:#12508f; border:1px solid rgba(var(--brand-rgb),.22);
+    border-radius:999px; padding:5px 13px;
+  }
+  .toggles{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .tg{
+    border:1px solid rgba(var(--brand-rgb),.35); background:rgba(255,255,255,.72); color:#14508f;
+    padding:7px 14px; border-radius:999px; font-size:13px; cursor:pointer;
+    transition:background .18s, color .18s, box-shadow .18s;
+  }
+  .tg:hover{background:#fff}
+  .tg.on{background:var(--brand); border-color:var(--brand); color:#fff; font-weight:600; box-shadow:0 4px 14px rgba(var(--brand-rgb),.28)}
+
+  nav{
+    position:sticky; top:0; z-index:30; background:rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  nav .navrow{display:flex; overflow-x:auto; max-width:900px; margin:0 auto; padding:0 6px}
+  nav a{
+    flex:0 0 auto; padding:13px 15px; font-size:14px; color:var(--sub); cursor:pointer;
+    border-bottom:3px solid transparent; white-space:nowrap; text-decoration:none;
+    transition:color .18s, border-color .18s;
+  }
+  nav a:hover{color:var(--brand)}
+  nav a.active{color:var(--brand); border-bottom-color:var(--brand); font-weight:700}
+  main{padding:18px 0 70px}
+  section{display:none}
+  section.active{display:block; animation:fade .5s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes fade{from{opacity:.92; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+  .tip{
+    background:linear-gradient(135deg,#fff7e8,#fffdf8); border:1px solid #ffe2b8;
+    border-radius:14px; padding:12px 15px; font-size:14px; color:#7a4a00; margin-bottom:16px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:17px 16px; margin-bottom:16px; box-shadow:0 2px 10px rgba(20,50,90,.05);
+  }
+  h3.sec{
+    font-size:16px; margin:20px 0 10px; color:#12304f; font-weight:700;
+    border-left:4px solid var(--brand); padding-left:9px;
+  }
+  h4.sub{font-size:15px; margin:14px 0 8px; color:rgb(11,120,92); font-weight:600}
+
+  .lesson{overflow:hidden}
+  .lhead{display:flex; align-items:flex-start; gap:11px; cursor:pointer; user-select:none}
+  .chip{
+    flex:0 0 auto; font-size:12px; background:rgba(var(--brand-rgb),.12); color:#12508f;
+    border-radius:9px; padding:4px 10px; margin-top:4px; font-weight:700; letter-spacing:.4px;
+  }
+  .lhead h2{margin:0; font-size:18px; line-height:1.35; color:#12304f}
+  .lhead .py{color:rgb(12,130,100); font-size:13.5px; margin-top:3px}
+  .lhead .meta{color:var(--sub); font-size:12.5px; margin-top:3px}
+  .caret{
+    flex:0 0 auto; margin-left:auto; margin-top:6px; font-size:13px; color:var(--brand);
+    transition:transform .25s cubic-bezier(.2,.8,.2,1);
+  }
+  .collapsed .caret{transform:rotate(-90deg)}
+  .body-inner{margin-top:13px; border-top:1px dashed var(--line); padding-top:13px}
+  .collapsed .body-inner{display:none}
+  .narration{color:var(--sub); font-size:14px; background:#f6f9fe; border-radius:10px; padding:9px 12px; margin:4px 0 12px}
+  .turn{margin-bottom:13px}
+  .turn .who{font-weight:700; color:var(--warm); font-size:14px}
+  .turn .pyline{display:flex; align-items:center; gap:8px; margin:2px 0 0}
+  .turn .py{color:rgb(12,130,100); font-size:14px; letter-spacing:.2px; flex:1}
+  .turn .zh{font-size:18px; margin:2px 0; color:#101a26}
+  .turn .en{color:var(--sub); font-size:14.5px; margin:2px 0}
+  body.no-py .py{display:none}
+  body.no-en .en{display:none}
+  .play{
+    flex:0 0 auto; border:1px solid var(--line); background:#f4f8fe; color:var(--brand);
+    border-radius:999px; width:30px; height:30px; line-height:1; cursor:pointer; font-size:13px;
+    transition:background .18s, transform .18s;
+  }
+  .play:hover{background:#e5effd; transform:scale(1.06)}
+  .bar{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+
+  .vocab{width:100%; border-collapse:collapse; font-size:15px}
+  .vocab td{border-bottom:1px solid var(--line); padding:7px 5px; vertical-align:top}
+  .vocab td:first-child{font-weight:700; white-space:nowrap; color:#12304f}
+  .vocab td:nth-child(2){color:rgb(12,130,100); white-space:nowrap}
+  .pat{
+    background:#f5f9ff; border-left:3px solid var(--brand2); border-radius:9px;
+    padding:10px 12px; margin-bottom:9px; font-size:15px;
+  }
+  .pat b{color:var(--brand)}
+  .pat .ex{color:#0f1c2b}
+  .pat .tr{color:var(--sub); font-size:13.5px}
+
+  ol.tasks,ul.tasks{padding-left:22px; margin:6px 0}
+  ol.tasks li,ul.tasks li{margin-bottom:9px; font-size:15px}
+  .rec-row{display:flex; align-items:center; gap:9px; margin-top:8px; flex-wrap:wrap}
+  .btn{
+    border:none; border-radius:10px; padding:8px 14px; font-size:13.5px; cursor:pointer;
+    background:var(--brand); color:#fff; transition:transform .16s, box-shadow .16s, background .16s;
+  }
+  .btn:hover{transform:translateY(-1px); box-shadow:0 6px 16px rgba(var(--brand-rgb),.26)}
+  .btn.ghost{background:#e9f1fb; color:#14508f}
+  .btn.ghost:hover{box-shadow:0 6px 16px rgba(20,50,90,.12)}
+  .btn.rec{background:var(--bad)}
+  .btn.rec:hover{box-shadow:0 6px 16px rgba(var(--bad-rgb),.28)}
+  .btn.small{padding:6px 11px; font-size:12.5px}
+  .rec-status{font-size:13px; color:var(--sub)}
+  audio{height:36px; max-width:100%}
+  .done{display:inline-flex; align-items:center; gap:8px; font-size:15px; cursor:pointer;
+    background:#f3f8f5; border:1px solid #d8ece2; border-radius:10px; padding:8px 12px}
+  .done input{width:18px; height:18px; accent-color:rgb(15,157,120); cursor:pointer}
+
+  .pron{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:13px}
+  .pron h4{margin:0 0 9px; font-size:15px; color:var(--brand); font-weight:700}
+  .w{
+    display:inline-block; background:#f2f7ff; border:1px solid #e0ebfa; border-radius:9px;
+    padding:6px 11px; margin:3px 6px 3px 0; font-size:15px; cursor:pointer;
+    transition:background .16s, transform .16s;
+  }
+  .w:hover{background:#e6f0fd; transform:translateY(-1px)}
+  .w small{color:var(--sub); display:block; font-size:11.5px; margin-top:1px}
+  .tone-svg{width:100%; max-width:340px; height:120px; display:block; margin:6px auto 0}
+  .time-svg{width:100%; max-width:340px; height:auto; display:block; margin:8px auto 2px}
+
+  .fix{display:grid; gap:7px; margin:4px 0 0}
+  .fix .row{border-radius:10px; padding:9px 12px; font-size:15px}
+  .fix .x{background:rgba(var(--bad-rgb),.09); color:#8f2018; border:1px solid rgba(var(--bad-rgb),.22)}
+  .fix .v{background:rgba(var(--brand2-rgb),.10); color:#0b6b50; border:1px solid rgba(var(--brand2-rgb),.24)}
+  .fix .why{color:var(--sub); font-size:13.5px; background:#f6f9fe; border-radius:9px; padding:8px 12px}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; margin-bottom:8px; cursor:pointer;
+    background:#f6f9fe; border:1px solid var(--line); border-radius:10px; padding:10px 13px;
+    font-size:15px; color:var(--ink); transition:background .16s, border-color .16s;
+  }
+  .quiz-opt:hover{background:#eaf2fd}
+  .quiz-opt.ok{background:rgba(var(--brand2-rgb),.13); border-color:rgba(var(--brand2-rgb),.5); color:#0b6b50; font-weight:600}
+  .quiz-opt.no{background:rgba(var(--bad-rgb),.10); border-color:rgba(var(--bad-rgb),.45); color:#8f2018}
+  .quiz-fb{font-size:14px; color:var(--sub); margin-top:4px}
+
+  .clock{
+    font-size:clamp(30px,9vw,42px); font-weight:700; font-variant-numeric:tabular-nums;
+    letter-spacing:2px; color:var(--brand); font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  select{padding:8px 11px; border-radius:10px; border:1px solid var(--line); font-size:14px; background:#fff; color:var(--ink)}
+  table.score{width:100%; border-collapse:collapse}
+  table.score th,table.score td{border:1px solid var(--line); padding:8px 9px; font-size:14px; text-align:left}
+  table.score th{background:#eff5fd; color:#12304f}
+  .qitem{padding:8px 0; border-bottom:1px dashed var(--line); font-size:15px; display:flex; gap:9px}
+  .qitem span.n{color:var(--brand); font-weight:700; flex:0 0 auto}
+
+  .daycard{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:11px}
+  .daycard .dh{display:flex; align-items:center; gap:9px; margin-bottom:6px}
+  .daycard .dh b{font-size:15px; color:#12304f}
+  .daycard .dh .min{font-size:12px; background:rgba(var(--warm),.12); color:#9c4f00; border-radius:999px; padding:2px 9px}
+  .pbar{height:12px; background:#e9f1fb; border-radius:999px; overflow:hidden; margin:8px 0 4px}
+  .pbar i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--brand),var(--brand2)); border-radius:999px; transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .goal{display:flex; align-items:center; gap:9px; font-size:15px; margin-bottom:8px}
+  .dot{flex:0 0 auto; width:11px; height:11px; border-radius:50%; background:linear-gradient(135deg,var(--brand),var(--brand2))}
+  footer{text-align:center; color:var(--sub); font-size:12.5px; padding:6px 14px 44px}
+</style>
+</head>
+<body class="">
+
+<div class="wrap">
+  <div class="hero">
+    <h1>汉语口语考试 · 线上练习站 ⑤</h1>
+    <p class="sub">一对一备考 · 购物习惯与孩子教育 · 看拼音 → 听标准音 → 跟读 → 录音回听 → 模拟考试</p>
+    <span class="scope">本次范围：网上购物 / 商场购物 · 评价与退货 · 侄女的教育问题 · 快乐童年还是望子成龙</span>
+    <div class="toggles">
+      <button id="tgPy" class="tg on" aria-pressed="true">拼音：显示</button>
+      <button id="tgEn" class="tg" aria-pressed="false">英文对照：隐藏</button>
+      <button id="speakAll" class="tg">🔊 全篇慢读（0.7）</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="navrow">
+    <a data-tab="lessons" class="active">📖 课文跟读</a>
+    <a data-tab="pron">🗣️ 发音专项</a>
+    <a data-tab="fix">✍️ 纠正英式中文</a>
+    <a data-tab="exam">⏱️ 模拟考试</a>
+    <a data-tab="plan">📅 学习计划</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<main>
+  <section id="lessons" class="active"></section>
+  <section id="pron"></section>
+  <section id="fix"></section>
+  <section id="exam"></section>
+  <section id="plan"></section>
+</main>
+</div>
+
+<footer>一对一汉语口语备考 · 购物与教育话题 · 每次 15–20 分钟 · 内容取自本次两份文档（共 4 课）</footer>
+
+<script>
+/* ============ 数据区 ============ */
+
+const LESSONS = [
+  {
+    id: 1,
+    title: "购物习惯：网上购物还是商场购物",
+    py: "Gòuwù xíguàn: wǎngshang gòuwù háishì shāngchǎng gòuwù",
+    en: "Shopping habits: online or in the mall",
+    focus: "对比与说明理由（我觉得……很方便啊、还是更喜欢……、因为……、如果不合适还可以……）",
+    narration: "小明喜欢在网上买东西，小华更喜欢去商场逛一逛。一个说网上方便、打折多、可以看评价；一个说商场看得到实物、可以试穿，退货退款又很麻烦。",
+    lines: [
+      {sp:"小明", zh:"小华，双十一到了，你喜欢在网上购物吗？", py:"Xiǎohuá, Shuāngshíyī dào le, nǐ xǐhuan zài wǎngshang gòuwù ma?", en:"Xiaohua, Double Eleven is here — do you like shopping online?"},
+      {sp:"小华", zh:"我不太喜欢在网上买东西，我更喜欢去商场逛一逛，买衣服可以试穿。双十一，很多商场也打折。", py:"Wǒ bú tài xǐhuan zài wǎngshang mǎi dōngxi, wǒ gèng xǐhuan qù shāngchǎng guàng yi guàng, mǎi yīfu kěyǐ shìchuān. Shuāngshíyī, hěn duō shāngchǎng yě dǎzhé.", en:"I don't really like buying online; I prefer browsing in the mall — you can try clothes on. And many malls have sales on Double Eleven too."},
+      {sp:"小明", zh:"是吗？我觉得网上购物很方便啊，你不用出门，打开淘宝就能看到商品，而且打折活动特别多。", py:"Shì ma? Wǒ juéde wǎngshang gòuwù hěn fāngbiàn a, nǐ búyòng chūmén, dǎkāi Táobǎo jiù néng kàn dào shāngpǐn, érqiě dǎzhé huódòng tèbié duō.", en:"Really? I think online shopping is very convenient — you don't have to go out. Open Taobao and you can see the goods, and there are lots of discounts."},
+      {sp:"小华", zh:"我知道网上购物很方便，但我还是更喜欢在商场里购物。因为我可以看到实物，试穿试戴，这样我才知道这件商品是否适合我。", py:"Wǒ zhīdào wǎngshang gòuwù hěn fāngbiàn, dàn wǒ háishì gèng xǐhuan zài shāngchǎng lǐ gòuwù. Yīnwèi wǒ kěyǐ kàn dào shíwù, shìchuān shìdài, zhèyàng wǒ cái zhīdào zhè jiàn shāngpǐn shìfǒu shìhé wǒ.", en:"I know online shopping is very convenient, but I still prefer shopping in the mall, because I can see the real thing and try it on — only then do I know whether an item suits me."},
+      {sp:"小明", zh:"但是网上也有很多评价可以参考，买之前看看别的买家说什么。东西到了之后，如果不合适还可以退货退款，只要在七天之内，都可以。", py:"Dànshì wǎngshang yě yǒu hěn duō píngjià kěyǐ cānkǎo, mǎi zhīqián kànkan bié de mǎijiā shuō shénme. Dōngxi dào le zhīhòu, rúguǒ bú shìhé hái kěyǐ tuìhuò tuìkuǎn, zhǐyào zài qī tiān zhī nèi, dōu kěyǐ.", en:"But there are also many reviews online to consult — before buying, see what other buyers say. And after the item arrives, if it doesn't suit you, you can return it and get a refund, as long as it's within seven days."},
+      {sp:"小华", zh:"你说得对，但评价有时候会骗人。有些人可能是为了得到一些优惠给的好评。另外，退货退款很麻烦，我不喜欢。", py:"Nǐ shuō de duì, dàn píngjià yǒu shíhou huì piàn rén. Yǒuxiē rén kěnéng shì wèile dédào yìxiē yōuhuì gěi de hǎopíng. Lìngwài, tuìhuò tuìkuǎn hěn máfan, wǒ bù xǐhuan.", en:"You're right, but reviews can be misleading — some people may leave a good review to get a discount. Besides, returns and refunds are troublesome; I don't like them."},
+      {sp:"小明", zh:"嗯，你说得也有道理。每个人的购物习惯都不一样，适合自己就好。", py:"Ǹg, nǐ shuō de yě yǒu dàolǐ. Měi ge rén de gòuwù xíguàn dōu bù yíyàng, shìhé zìjǐ jiù hǎo.", en:"Hmm, you have a point too. Everyone's shopping habits are different — as long as it suits you, that's fine."},
+      {sp:"小明", zh:"下次有机会，我们一起去商场逛逛，我也想感受一下你的购物乐趣。", py:"Xià cì yǒu jīhuì, wǒmen yìqǐ qù shāngchǎng guàngguang, wǒ yě xiǎng gǎnshòu yíxià nǐ de gòuwù lèqù.", en:"Next time we get a chance, let's go to the mall together — I'd like to feel your joy of shopping too."},
+      {sp:"小华", zh:"好啊，没问题！我们可以一起挑选商品，互相给点建议，这样购物就更有趣了。", py:"Hǎo a, méi wèntí! Wǒmen kěyǐ yìqǐ tiāoxuǎn shāngpǐn, hùxiāng gěi diǎn jiànyì, zhèyàng gòuwù jiù gèng yǒuqù le.", en:"Sure, no problem! We can pick things out together and give each other suggestions — that makes shopping more fun."}
+    ],
+    vocab: [
+      ["双十一","Shuāngshíyī","Double Eleven (Nov 11 sale)"],
+      ["网上购物","wǎngshang gòuwù","to shop online"],
+      ["商场","shāngchǎng","shopping mall"],
+      ["试穿","shìchuān","to try on (clothes)"],
+      ["打折","dǎzhé","to give a discount"],
+      ["商品","shāngpǐn","goods; item"],
+      ["评价","píngjià","review; comment"],
+      ["买家","mǎijiā","buyer"],
+      ["退货","tuìhuò","to return goods"],
+      ["退款","tuìkuǎn","to refund money"],
+      ["优惠","yōuhuì","discount; special offer"],
+      ["好评","hǎopíng","positive review"],
+      ["购物习惯","gòuwù xíguàn","shopping habit"],
+      ["合适","shìhé","to suit; suitable"],
+      ["实物","shíwù","the real thing"],
+      ["乐趣","lèqù","joy; pleasure"]
+    ],
+    patterns: [
+      {p:"我觉得……很方便啊（语气词“啊”）", py:"wǒ juéde…… hěn fāngbiàn a", ex:"我觉得网上购物很方便啊。", tr:"口语里加“啊”，语气更自然、更热情。"},
+      {p:"还是更喜欢……", py:"háishì gèng xǐhuan……", ex:"我还是更喜欢在商场里购物。", tr:"先承认对方有道理（我知道……），再表明自己的偏好：还是更喜欢。"},
+      {p:"因为……，这样……才……", py:"yīnwèi……, zhèyàng…… cái……", ex:"因为可以看到实物，这样我才知道这件商品是否适合我。", tr:"先说理由，再用“这样……才……”说结果。"},
+      {p:"如果不合适还可以……，只要……", py:"rúguǒ bú shìhé hái kěyǐ……, zhǐyào……", ex:"如果不合适还可以退货退款，只要在七天之内。", tr:"说条件和做法：只要满足条件，就可以做某事。"},
+      {p:"每个人的……都不一样，……就好", py:"měi ge rén de…… dōu bù yíyàng, ……jiù hǎo", ex:"每个人的购物习惯都不一样，适合自己就好。", tr:"表示尊重差异：适合自己就好。"},
+      {p:"互相……，这样……就……了", py:"hùxiāng……, zhèyàng…… jiù…… le", ex:"互相给点建议，这样购物就更有趣了。", tr:"用“这样……就……了”说结果。"}
+    ],
+    tasks: [
+      "分角色朗读：一人当小明，一人当小华。",
+      "用“我觉得……很方便啊”说说网上购物的一个好处。",
+      "用“还是更喜欢……”说你的偏好，再说一个理由。",
+      "用“如果不合适还可以……”说说退货的事。",
+      "录音 1 分钟：你喜欢网上购物还是在商场购物？说 4–5 句。"
+    ]
+  },
+  {
+    id: 2,
+    title: "侄女的教育问题",
+    py: "Zhínǚ de jiàoyù wèntí",
+    en: "My niece's education",
+    focus: "叙述 + 转述别人的话（才……就……、一边……一边……、她说……、父母应该……）",
+    narration: "李哲的侄女才八岁，刚上小学三年级，校外的日子却全被安排好了。她打电话来，一边哭一边抱怨。下面跟着李哲和丽莎的对话。",
+    lines: [
+      {sp:"李哲", zh:"丽莎，有事儿吗？", py:"Lìshā, yǒu shìr ma?", en:"Lisa, is something the matter?"},
+      {sp:"丽莎", zh:"没什么事儿，我找天明，以为他在你这儿呢。对不起，害得你把电话挂了。", py:"Méi shénme shìr, wǒ zhǎo Tiānmíng, yǐwéi tā zài nǐ zhèr ne. Duìbuqǐ, hài de nǐ bǎ diànhuà guà le.", en:"Nothing much — I was looking for Tianming and thought he was here. Sorry to make you hang up."},
+      {sp:"李哲", zh:"坐，坐，坐。刚才是我侄女给我打电话，我们正好说完了。", py:"Zuò, zuò, zuò. Gāngcái shì wǒ zhínǚ gěi wǒ dǎ diànhuà, wǒmen zhènghǎo shuō wán le.", en:"Sit, sit, sit. Just now my niece called me — we'd just finished talking."},
+      {sp:"丽莎", zh:"你有侄女？今年多大了？", py:"Nǐ yǒu zhínǚ? Jīnnián duō dà le?", en:"You have a niece? How old is she?"},
+      {sp:"李哲", zh:"今年刚八岁。", py:"Jīnnián gāng bā suì.", en:"She just turned eight this year."},
+      {sp:"丽莎", zh:"她给你打电话有什么事啊？", py:"Tā gěi nǐ dǎ diànhuà yǒu shénme shì a?", en:"What did she call you about?"},
+      {sp:"李哲", zh:"学习的事儿。我侄女才小学三年级，我嫂子就安排她：星期一学钢琴，星期二学画画儿，星期三学游泳，星期四学滑冰，只有星期五休息一天，星期六又叫她去上中文学校。", py:"Xuéxí de shìr. Wǒ zhínǚ cái xiǎoxué sān niánjí, wǒ sǎozi jiù ānpái tā: xīngqīyī xué gāngqín, xīngqī'èr xué huàhuàr, xīngqīsān xué yóuyǒng, xīngqīsì xué huábīng, zhǐyǒu xīngqīwǔ xiūxi yì tiān, xīngqīliù yòu jiào tā qù shàng Zhōngwén xuéxiào.", en:"It's about studying. My niece is only in third grade, yet my sister-in-law already schedules her: piano on Monday, drawing on Tuesday, swimming on Wednesday, skating on Thursday, only Friday off, and on Saturday she sends her to Chinese school."},
+      {sp:"李哲", zh:"她不喜欢学中文，所以就打电话到我这儿来，一边哭一边抱怨。", py:"Tā bù xǐhuan xué Zhōngwén, suǒyǐ jiù dǎ diànhuà dào wǒ zhèr lái, yìbiān kū yìbiān bàoyuàn.", en:"She doesn't like learning Chinese, so she called me, crying and complaining."},
+      {sp:"丽莎", zh:"没那么严重吧？她怎么说？", py:"Méi nàme yánzhòng ba? Tā zěnme shuō?", en:"It's not that serious, is it? What did she say?"},
+      {sp:"李哲", zh:"她说小孩子也是人，有自己的爱好和兴趣，父母应该尊重孩子自己的选择。", py:"Tā shuō xiǎoháizi yě shì rén, yǒu zìjǐ de àihào hé xìngqù, fùmǔ yīnggāi zūnzhòng háizi zìjǐ de xuǎnzé.", en:"She said children are people too, with their own hobbies and interests, and parents should respect their own choices."},
+      {sp:"丽莎", zh:"她怎么这么会说话？", py:"Tā zěnme zhème huì shuōhuà?", en:"How does she talk like that?"},
+      {sp:"李哲", zh:"这些话一定是跟我哥哥学的。我嫂子整天让她学这学那，我哥哥反对给孩子太大的压力，他认为对孩子来说，最重要的是有一个快乐的童年。", py:"Zhèxiē huà yídìng shì gēn wǒ gēge xué de. Wǒ sǎozi zhěngtiān ràng tā xué zhè xué nà, wǒ gēge fǎnduì gěi háizi tài dà de yālì, tā rènwéi duì háizi lái shuō, zuì zhòngyào de shì yǒu yí ge kuàilè de tóngnián.", en:"She must have learned these words from my brother. My sister-in-law keeps making her study this and that; my brother is against putting too much pressure on children — he thinks the most important thing for a child is a happy childhood."}
+    ],
+    vocab: [
+      ["移民","yímín","immigrant"],
+      ["硕士","shuòshì","master's degree"],
+      ["教育","jiàoyù","education"],
+      ["意见","yìjiàn","opinion; disagreement"],
+      ["侄女","zhínǚ","niece"],
+      ["小学","xiǎoxué","primary school"],
+      ["年级","niánjí","grade (in school)"],
+      ["嫂子","sǎozi","sister-in-law"],
+      ["安排","ānpái","to arrange; to schedule"],
+      ["钢琴","gāngqín","piano"],
+      ["画画儿","huàhuàr","to draw; to paint"],
+      ["游泳","yóuyǒng","to swim"],
+      ["滑冰","huábīng","to skate"],
+      ["休息","xiūxi","to rest"],
+      ["抱怨","bàoyuàn","to complain"],
+      ["严重","yánzhòng","serious"],
+      ["爱好","àihào","hobby"],
+      ["兴趣","xìngqù","interest"],
+      ["尊重","zūnzhòng","to respect"],
+      ["选择","xuǎnzé","choice; to choose"],
+      ["压力","yālì","pressure"],
+      ["童年","tóngnián","childhood"]
+    ],
+    patterns: [
+      {p:"才……就……", py:"cái…… jiù……", ex:"我侄女才小学三年级，我嫂子就安排她学这学那。", tr:"强调“年纪还小 / 时间还早”，可事情已经发生了。"},
+      {p:"星期一……，星期二……", py:"xīngqīyī……, xīngqī'èr……", ex:"星期一学钢琴，星期二学画画儿……星期六去上中文学校。", tr:"按时间一项一项列举：日期在前，动词在后。"},
+      {p:"一边……一边……", py:"yìbiān…… yìbiān……", ex:"一边哭一边抱怨。", tr:"两个动作同时进行。"},
+      {p:"她说……", py:"tā shuō……", ex:"她说小孩子也是人。", tr:"转述别人的话：她说 + 原话。"},
+      {p:"……应该……（给建议）", py:"……yīnggāi……", ex:"父母应该尊重孩子自己的选择。", tr:"用“应该”表达看法、给建议。"},
+      {p:"对……来说，最重要的是……", py:"duì…… lái shuō, zuì zhòngyào de shì……", ex:"对孩子来说，最重要的是有一个快乐的童年。", tr:"“对……来说”= for…；用“最重要的是……”引出核心观点。"}
+    ],
+    tasks: [
+      "分角色朗读李哲和丽莎的对话。",
+      "用“才……就……”说一句你或你家人的经历。",
+      "用“一边……一边……”说一句你同时做过的两件事。",
+      "用“她说……”转述一句你家人或朋友的话。",
+      "录音 1 分钟：说说你小时候学过什么，喜不喜欢。"
+    ]
+  },
+  {
+    id: 3,
+    title: "快乐童年还是望子成龙",
+    py: "Kuàilè tóngnián háishì wàng zǐ chéng lóng",
+    en: "A happy childhood or pushing kids to succeed",
+    focus: "表达观点与让步转折（要是……就……、我不完全同意、到底是……还是……、不是……而是……）",
+    narration: "话说到这儿，两个人开始讨论：孩子应该有快乐的童年，还是应该多学东西？丽莎和“嫂子”的看法一样，李哲自己也说不清楚。",
+    lines: [
+      {sp:"丽莎", zh:"我的童年很快乐。可是现在，每次上中文课我就想，要是（如果）我小时候父母就让我学中文，我现在就轻松多了。", py:"Wǒ de tóngnián hěn kuàilè. Kěshì xiànzài, měi cì shàng Zhōngwén kè wǒ jiù xiǎng, yàoshi (rúguǒ) wǒ xiǎoshíhou fùmǔ jiù ràng wǒ xué Zhōngwén, wǒ xiànzài jiù qīngsōng duō le.", en:"My childhood was very happy. But now, every time I have Chinese class I think: if my parents had let me learn Chinese when I was little, I'd find it much easier now."},
+      {sp:"李哲", zh:"没想到你跟我嫂子的看法一样！你同意我嫂子的看法？", py:"Méi xiǎngdào nǐ gēn wǒ sǎozi de kànfǎ yíyàng! Nǐ tóngyì wǒ sǎozi de kànfǎ?", en:"I didn't expect you to share my sister-in-law's view! Do you agree with her?"},
+      {sp:"丽莎", zh:"我不完全同意，但我能理解。", py:"Wǒ bù wánquán tóngyì, dàn wǒ néng lǐjiě.", en:"I don't fully agree, but I can understand it."},
+      {sp:"李哲", zh:"很多父母望子成龙，望女成凤，希望自己的孩子小时候好好儿学习，将来能做出一番大事业。", py:"Hěn duō fùmǔ wàng zǐ chéng lóng, wàng nǚ chéng fèng, xīwàng zìjǐ de háizi xiǎoshíhou hǎohāor xuéxí, jiānglái néng zuò chū yì fān dà shìyè.", en:"Many parents hope their sons will become dragons and their daughters phoenixes — hoping their children study hard when young and achieve great things later."},
+      {sp:"李哲", zh:"可是到现在我也想不清楚，孩子到底是将来“成龙”“成凤”好，还是有一个快乐的童年好？", py:"Kěshì dào xiànzài wǒ yě xiǎng bu qīngchu, háizi dàodǐ shì jiānglái “chéng lóng” “chéng fèng” hǎo, háishì yǒu yí ge kuàilè de tóngnián hǎo?", en:"But even now I can't figure out whether it's better for a child to become a dragon or phoenix later, or to have a happy childhood."},
+      {sp:"丽莎", zh:"我的看法是两个都重要。一个人当然应该有快乐的童年，但是长大以后也应该对社会有用，所以孩子最好还是在学校多学一些知识。", py:"Wǒ de kànfǎ shì liǎng ge dōu zhòngyào. Yí ge rén dāngrán yīnggāi yǒu kuàilè de tóngnián, dànshì zhǎngdà yǐhòu yě yīnggāi duì shèhuì yǒuyòng, suǒyǐ háizi zuì hǎo háishì zài xuéxiào duō xué yìxiē zhīshi.", en:"In my view both matter. A person should certainly have a happy childhood, but when they grow up they should also be useful to society, so children had better learn more at school."},
+      {sp:"李哲", zh:"可是你别忘了，有些知识不是从书上学的，而是从社会、从生活中学的。", py:"Kěshì nǐ bié wàng le, yǒuxiē zhīshi bú shì cóng shū shang xué de, ér shì cóng shèhuì、cóng shēnghuó zhōng xué de.", en:"But don't forget, some knowledge isn't learned from books, but from society and from life."},
+      {sp:"丽莎", zh:"李哲，你真成了哲学家了。", py:"Lìzhé, nǐ zhēn chéng le zhéxuéjiā le.", en:"Li Zhe, you've really become a philosopher."}
+    ],
+    vocab: [
+      ["望子成龙，望女成凤","wàng zǐ chéng lóng, wàng nǚ chéng fèng","to hope one's children will succeed"],
+      ["大事业","dà shìyè","a great career; great achievements"],
+      ["好好儿","hǎohāor","properly; well"],
+      ["将来","jiānglái","future; in the future"],
+      ["到底","dàodǐ","after all; in the end"],
+      ["看法","kànfǎ","view; opinion"],
+      ["同意","tóngyì","to agree"],
+      ["完全","wánquán","completely"],
+      ["理解","lǐjiě","to understand"],
+      ["当然","dāngrán","of course"],
+      ["有用","yǒuyòng","useful"],
+      ["社会","shèhuì","society"],
+      ["知识","zhīshi","knowledge"],
+      ["轻松","qīngsōng","relaxed; easy"],
+      ["哲学家","zhéxuéjiā","philosopher"],
+      ["别忘了","bié wàng le","don't forget"]
+    ],
+    patterns: [
+      {p:"要是（如果）……就……（假设）", py:"yàoshi (rúguǒ)…… jiù……", ex:"要是我小时候父母就让我学中文，我现在就轻松多了。", tr:"表示对过去或未来的假设：要是 + 条件，就 + 结果。"},
+      {p:"我不完全同意，但我能理解。", py:"wǒ bù wánquán tóngyì, dàn wǒ néng lǐjiě.", ex:"我不完全同意，但我能理解。", tr:"部分同意：先说不完全同意，再补“能理解”。"},
+      {p:"到底是 A 好，还是 B 好？", py:"dàodǐ shì A hǎo, háishì B hǎo?", ex:"孩子到底是将来“成龙”“成凤”好，还是有一个快乐的童年好？", tr:"用“到底”强调疑惑、追问结论的选择问句。"},
+      {p:"一个人当然应该……，但是……也……", py:"yí ge rén dāngrán yīnggāi……, dànshì…… yě……", ex:"一个人当然应该有快乐的童年，但是长大以后也应该对社会有用。", tr:"先让步（当然应该……），再转折补充。"},
+      {p:"不是……，而是……", py:"bú shì……, ér shì……", ex:"有些知识不是从书上学的，而是从社会、从生活中学的。", tr:"否定一个、肯定另一个：不是……，而是……。"}
+    ],
+    tasks: [
+      "分角色朗读丽莎和李哲的讨论。",
+      "用“要是……就……”说一个对过去或未来的假设。",
+      "用“……当然应该……，但是……也……”说你的看法。",
+      "用“不是……，而是……”造一个句子。",
+      "录音 1 分钟：孩子应该有快乐的童年，还是应该多学东西？说 5 句以上。"
+    ]
+  },
+  {
+    id: 4,
+    title: "开放话题：教育话题答题句积木",
+    py: "Kāifàng huàtí: jiàoyù huàtí dátí jù jīmù",
+    en: "Open topic: sentence blocks on children's education",
+    focus: "开放话题成段回答（用……来说、望子成龙、不是……而是……、反而）",
+    narration: "这是把前两课的句子重新组合成的“答题积木”。考试时把它们连起来说，就能就“孩子教育”这个话题说一小段。",
+    lines: [
+      {zh:"我的童年很快乐，我有很多时间玩儿。", py:"Wǒ de tóngnián hěn kuàilè, wǒ yǒu hěn duō shíjiān wánr.", en:"My childhood was happy; I had a lot of time to play."},
+      {zh:"对孩子来说，最重要的是有一个快乐的童年。", py:"Duì háizi lái shuō, zuì zhòngyào de shì yǒu yí ge kuàilè de tóngnián.", en:"For a child, the most important thing is to have a happy childhood."},
+      {zh:"小孩子也是人，有自己的爱好和兴趣，父母应该尊重孩子自己的选择。", py:"Xiǎoháizi yě shì rén, yǒu zìjǐ de àihào hé xìngqù, fùmǔ yīnggāi zūnzhòng háizi zìjǐ de xuǎnzé.", en:"Children are people too, with their own hobbies and interests; parents should respect their own choices."},
+      {zh:"很多父母望子成龙，望女成凤，希望孩子将来能做出一番大事业。", py:"Hěn duō fùmǔ wàng zǐ chéng lóng, wàng nǚ chéng fèng, xīwàng háizi jiānglái néng zuò chū yì fān dà shìyè.", en:"Many parents hope their children will succeed and achieve great things later."},
+      {zh:"我的看法是两个都重要：孩子应该有快乐的童年，长大以后也应该对社会有用。", py:"Wǒ de kànfǎ shì liǎng ge dōu zhòngyào: háizi yīnggāi yǒu kuàilè de tóngnián, zhǎngdà yǐhòu yě yīnggāi duì shèhuì yǒuyòng.", en:"In my view both matter: children should have a happy childhood, and also be useful to society when they grow up."},
+      {zh:"有些知识不是从书上学的，而是从社会、从生活中学的。", py:"Yǒuxiē zhīshi bú shì cóng shū shang xué de, ér shì cóng shèhuì、cóng shēnghuó zhōng xué de.", en:"Some knowledge is not learned from books but from society and life."},
+      {zh:"学中文很有用，虽然难，但是很有意思。", py:"Xué Zhōngwén hěn yǒuyòng, suīrán nán, dànshì hěn yǒu yìsi.", en:"Learning Chinese is useful; though hard, it's interesting."},
+      {zh:"孩子太累了，反而会不喜欢学习。", py:"Háizi tài lèi le, fǎnfér huì bù xǐhuan xuéxí.", en:"If a child is too tired, they may end up disliking study."}
+    ],
+    vocab: [
+      ["开放话题","kāifàng huàtí","open topic"],
+      ["反而","fǎnfér","on the contrary; instead"],
+      ["虽然","suīrán","although"],
+      ["有用","yǒuyòng","useful"],
+      ["累","lèi","tired"],
+      ["尊重","zūnzhòng","to respect"],
+      ["爱好","àihào","hobby"],
+      ["兴趣","xìngqù","interest"],
+      ["知识","zhīshi","knowledge"],
+      ["看法","kànfǎ","view; opinion"]
+    ],
+    patterns: [
+      {p:"用……来说，……", py:"yòng…… lái shuō, ……", ex:"用中文来说，学中文很有意思。", tr:"“用……来说”引出说话或表达的媒介；也可说“从……来说”表示角度。"},
+      {p:"对……来说，最重要的是……", py:"duì…… lái shuō, zuì zhòngyào de shì……", ex:"对孩子来说，最重要的是有一个快乐的童年。", tr:"引出对象，再给出核心观点。"},
+      {p:"虽然……，但是……", py:"suīrán……, dànshì……", ex:"学中文虽然难，但是很有意思。", tr:"先让步，再说相反的一面。"},
+      {p:"……，反而……", py:"……, fǎnfér……", ex:"孩子太累了，反而会不喜欢学习。", tr:"“反而”表示和预期相反的结果。"},
+      {p:"我的看法是……", py:"wǒ de kànfǎ shì……", ex:"我的看法是两个都重要。", tr:"引出自己的观点，比“观点”更口语。"}
+    ],
+    tasks: [
+      "把 8 个答题句读熟，前 6 句是观点，后 2 句是补充。",
+      "用“对……来说，最重要的是……”说一句你的看法。",
+      "用“虽然……，但是……”说一句学中文的感受。",
+      "用“……，反而……”说说压力太大会怎么样。",
+      "录音 1 分半：就“孩子应该怎么学习”说 6–8 句，尽量用上答题句。"
+    ]
+  }
+];
+
+/* ============ 发音专项 ============ */
+
+const PRON = [
+  {
+    h: "① 声调对比（购物与教育词最容易读错）",
+    words: [
+      ["双 shuāng", "一声 · 双十一"],
+      ["折 zhé", "二声 · 打折"],
+      ["买 mǎi", "三声 · 买家"],
+      ["卖 mài", "四声 · 卖东西"],
+      ["价 jià", "四声 · 评价"],
+      ["教 jiāo", "一声 · 教书"],
+      ["好 hǎo", "三声 · 好评"],
+      ["好 hào", "四声 · 爱好"]
+    ],
+    tip: "先读“买—卖”“教 jiāo—教 jiào”“好 hǎo—好 hào”，体会声调一换、意思就变；三声要先降下去再扬起来。"
+  },
+  {
+    h: "② ü 的发音（读成 i 就错了）",
+    words: [
+      ["教育 jiàoyù", "yù · 教育"],
+      ["兴趣 xìngqù", "qù · 兴趣"],
+      ["女孩 nǚhái", "nǚ · 女孩"],
+      ["语文 yǔwén", "yǔ · 语文"],
+      ["根据 gēnjù", "jù · 根据"],
+      ["旅行 lǚxíng", "lǚ · 旅行"]
+    ],
+    tip: "先发“i”，再把嘴唇收圆变成“ü”。本话题“育、趣、女、语、据”都含 ü，英国学生最容易读成 i。"
+  },
+  {
+    h: "③ 翘舌音 zh / ch / sh",
+    words: [
+      ["商场 shāngchǎng", "chǎng · 商场"],
+      ["打折 dǎzhé", "zhé · 打折"],
+      ["试穿 shìchuān", "shì · 试穿"],
+      ["知识 zhīshi", "zhī · 知识"],
+      ["社会 shèhuì", "shè · 社会"],
+      ["选择 xuǎnzé", "zé · 选择（平舌，对比）"]
+    ],
+    tip: "舌尖翘起来顶住上牙床后面，别读成平舌 z / c / s。对比“三 sān”和“商 shāng”。"
+  },
+  {
+    h: "④ j / q / x（别读成 zh / ch / sh）",
+    words: [
+      ["价格 jiàgé", "jià · 价格"],
+      ["钱 qián", "qián · 花钱"],
+      ["鞋 xié", "xié · 试鞋"],
+      ["学习 xuéxí", "xué · 学习"],
+      ["钢琴 gāngqín", "qín · 钢琴"],
+      ["兴趣 xìngqù", "qù · 兴趣"]
+    ],
+    tip: "j / q / x 用舌尖抵下门牙、舌面抬起，不要卷舌；读“兴趣 xìngqù”时嘴唇要收圆。"
+  },
+  {
+    h: "⑤ 前后鼻音 an / ang，外加 en / eng",
+    words: [
+      ["商场 shāngchǎng", "chǎng · 商场"],
+      ["钢琴 gāngqín", "gāng · 钢琴"],
+      ["便 biàn", "biàn · 方便"],
+      ["评价 píngjià", "píng · 评价"],
+      ["年 nián", "nián · 童年"],
+      ["童 tóng", "tóng · 童年"],
+      ["轻松 qīngsōng", "qīng · 轻松"],
+      ["画画儿 huàhuàr", "huà · 画画儿"]
+    ],
+    tip: "an / en 收在舌尖，ang / eng 收在鼻腔后部。对比“班 bān—帮 bāng”“分 fēn—风 fēng”。"
+  }
+];
+
+/* ============ 英式中文纠错 ============ */
+
+const FIXES = [
+  {x:"我喜欢在网上购物因为它是方便的。", v:"我喜欢网上购物，因为很方便。", why:"英语 “because it is convenient” 直译时加了“是……的”；中文形容词直接作谓语：很 + 形容词。"},
+  {x:"我不喜欢在网上买东西因为不能试穿它。", v:"我不喜欢在网上买东西，因为不能试穿。", why:"英语 “because I can't try it on” 里的 it 是多余的；中文宾语明确时不必加“它”。"},
+  {x:"如果我不合适，我可以退货。", v:"如果衣服不合适，我可以退货退款。", why:"英语 “if it doesn't fit” 直译成了“我不合适”；中文的主语是“衣服”：衣服不合适。"},
+  {x:"很多父母希望他们的孩子成功。", v:"很多父母望子成龙，望女成凤。", why:"英语 “hope their children succeed” 直译太平淡；中文有现成说法“望子成龙，望女成凤”。"},
+  {x:"对孩子最重要的事是一段快乐的童年。", v:"对孩子来说，最重要的是有一个快乐的童年。", why:"英语 “the most important thing for a child is…” 直译容易丢结构；中文说“对……来说，最重要的是……”。"},
+  {x:"有些知识不是学从书，但是学从生活。", v:"有些知识不是从书上学的，而是从社会、从生活中学的。", why:"介词短语要说“从书上”“从社会”；“……不是……，而是……”是一对固定搭配，不用 but。"},
+  {x:"我的观点是两者都重要。", v:"我的看法是两个都重要。", why:"口语里说“看法 / 觉得”比“观点”自然；“两者”偏书面，改“两个都”。"}
+];
+
+const QUIZ = [
+  {
+    q:"想说“网上的东西可以看评价”，哪句对？",
+    opts:["网上有很多评价可以参考。","网上有很多评价可以被参考。","网上评价是可以参考的它。"],
+    a:0,
+    why:"中文用“有……可以……”，不必加“被”；“可以参考”本身已经含被动意思。"
+  },
+  {
+    q:"想说孩子喜欢画画儿，哪句更地道？",
+    opts:["孩子是对画画儿有兴趣的。","孩子对画画儿有兴趣。","孩子有兴趣对画画儿。"],
+    a:1,
+    why:"“对……有兴趣”是固定搭配：主语 + 对 + 事物 + 有兴趣，不能像英语那样把“有兴趣”放前面。"
+  },
+  {
+    q:"想说“不试穿就不知道合不合适”，哪句对？",
+    opts:["这样我才试穿知道。","只有试穿，才知道这件商品是否适合我。","这样我才知道是否适合我试穿。"],
+    a:1,
+    why:"中文用“只有……才……”表示条件：只有试穿，才知道合不合适；动词顺序按中文习惯排列。"
+  }
+];
+
+/* ============ 模拟考试题库 ============ */
+
+const EXAM_QS = [
+  "你喜欢在网上购物还是在商场购物？为什么？",
+  "网上购物有什么优点？有什么缺点？",
+  "网上买的东西如果不合适，怎么办？",
+  "网上评价可以相信吗？为什么？",
+  "买衣服的时候，你更看重样子、价格还是质量？",
+  "请说说你自己的购物习惯。",
+  "你小时候父母给你安排了很多课外活动吗？",
+  "你觉得孩子应该有一个快乐的童年吗？为什么？",
+  "很多父母“望子成龙，望女成凤”，你怎么看？",
+  "父母应该尊重孩子自己的选择吗？",
+  "你觉得学中文重要吗？为什么？",
+  "有些知识是从社会和生活中学的，你同意吗？",
+  "如果孩子不喜欢学中文，你会怎么劝他？",
+  "请介绍一下你童年最快乐的一件事。"
+];
+
+/* ============ 学习计划 ============ */
+
+const PLAN = [
+  {d:"周一 · 课文 1《网上购物还是商场购物》", min:15, items:[
+    "分角色读 9 个句子，先只看拼音读一遍（6 分钟）。",
+    "点 🔊 逐句跟读，重点练“还是更喜欢……”“如果不合适还可以……”（5 分钟）。",
+    "录音 1 分钟：你喜欢网上购物还是在商场购物。"
+  ]},
+  {d:"周二 · 课文 2《侄女的教育问题》", min:15, items:[
+    "读全文，注意“星期一……星期六”的列举语序（6 分钟）。",
+    "练发音第 ② 组 ü：教育、兴趣、女孩（4 分钟）。",
+    "录音 1 分钟：说说你小时候学过什么。"
+  ]},
+  {d:"周三 · 课文 3《快乐童年还是望子成龙》", min:15, items:[
+    "分角色读丽莎和李哲的讨论，先读拼音再读汉字（7 分钟）。",
+    "用“要是……就……”“不是……而是……”各说一句（3 分钟）。",
+    "录音 1 分钟：孩子应该有快乐的童年吗？"
+  ]},
+  {d:"周四 · 课文 4《教育话题答题句积木》", min:15, items:[
+    "把 8 个答题句读熟，前 6 句观点、后 2 句补充（6 分钟）。",
+    "练发音第 ③④ 组：翘舌音（商场、知识）和 j/q/x（价格、兴趣）（4 分钟）。",
+    "录音 1 分半：就“孩子怎么学习”说 6–8 句。"
+  ]},
+  {d:"周五 · 购物话题回顾 + 发音", min:15, items:[
+    "把课文 1 的 9 句连起来读两遍，不看英文（5 分钟）。",
+    "练发音第 ①⑤ 组：声调“买—卖”，前后鼻音“商场—钢琴”（5 分钟）。",
+    "录音 1 分钟：介绍一次你在网上买东西的经历。"
+  ]},
+  {d:"周六 · 教育话题回顾 + 纠错", min:15, items:[
+    "重读课文 2、3 的对话，注意“她说……”的转述（6 分钟）。",
+    "做“纠正英式中文”3 道小测，把错句改对（4 分钟）。",
+    "录音 1 分钟：父母应该尊重孩子自己的选择吗？"
+  ]},
+  {d:"周日 · 模拟考试 + 打分", min:20, items:[
+    "打开计时器，选“整场 12 分钟”，从头走一遍流程（12 分钟）。",
+    "从问答题库随机问自己 5 题（5 分钟）。",
+    "用评分表打分，只写下一条最需要改的地方。"
+  ]}
+];
+
+/* ============ 语音朗读 ============ */
+
+let ttsRate = 0.85;
+
+function speak(text, rate){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = rate || 0.85;
+    const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+    const v = voices.find(x => /zh|Chinese|中文/i.test((x.lang || '') + ' ' + (x.name || '')));
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ============ 小工具 ============ */
+
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+/* ============ 录音 ============ */
+
+function attachRecorder(container){
+  const row = el('div', 'rec-row');
+  const btn = el('button', 'btn rec small');
+  btn.textContent = '🎙️ 开始录音';
+  const status = el('span', 'rec-status');
+  status.textContent = '说完再点“停止”，就能回听';
+  row.appendChild(btn); row.appendChild(status);
+  container.appendChild(row);
+
+  let recorder = null, chunks = [], audioEl = null, url = null;
+
+  btn.addEventListener('click', async () => {
+    if(recorder && recorder.state === 'recording'){ recorder.stop(); return; }
+    if(!navigator.mediaDevices || !window.MediaRecorder){
+      status.textContent = '⚠️ 当前环境不能录音，请用 https 网址在手机或电脑上打开。';
+      return;
+    }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      recorder = new MediaRecorder(stream);
+      chunks = [];
+      recorder.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        if(url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(new Blob(chunks, {type:'audio/webm'}));
+        if(audioEl) audioEl.remove();
+        audioEl = document.createElement('audio');
+        audioEl.controls = true; audioEl.src = url;
+        row.insertBefore(audioEl, status);
+        btn.textContent = '🔁 重新录音';
+        btn.className = 'btn ghost small';
+        status.textContent = '听一听，再录一遍更好 👂';
+      };
+      recorder.start();
+      btn.textContent = '⏹ 停止录音';
+      btn.className = 'btn small';
+      status.textContent = '正在录音……';
+    }catch(err){
+      status.textContent = '⚠️ 无法使用麦克风（需要 https 网址）。可先跳过录音，直接朗读。';
+    }
+  });
+}
+
+/* ============ 渲染：课文跟读 ============ */
+
+function renderLessons(){
+  const wrap = document.getElementById('lessons');
+  wrap.innerHTML = '';
+  wrap.appendChild(el('div', 'tip',
+    '💡 <b>怎么用：</b>先只看拼音把句子读出声音 → 点 🔊 听标准发音 → 自己跟读一遍 → 点“开始录音”说给自己听。英文对照默认隐藏，读完一段再打开核对意思，避免先想英文再翻中文。'));
+
+  LESSONS.forEach(ls => {
+    const card = el('div', 'card lesson');
+    const head = el('div', 'lhead',
+      '<span class="chip">课文 ' + ls.id + '</span>' +
+      '<div><h2>' + ls.title + '</h2>' +
+      '<div class="py">' + ls.py + '</div>' +
+      '<div class="meta">' + ls.en + '　｜　考点：' + ls.focus + '</div></div>' +
+      '<span class="caret">▾</span>');
+    head.setAttribute('role', 'button');
+    head.addEventListener('click', () => card.classList.toggle('collapsed'));
+    card.appendChild(head);
+
+    const inner = el('div', 'body-inner');
+
+    if(ls.narration) inner.appendChild(el('div', 'narration', '（' + ls.narration + '）'));
+
+    ls.lines.forEach(line => {
+      const turn = el('div', 'turn');
+      const pyline = el('div', 'pyline');
+      const py = el('div', 'py', line.py);
+      const play = el('button', 'play');
+      play.innerHTML = '🔊';
+      play.title = '听这句';
+      play.setAttribute('aria-label', '听这句');
+      play.addEventListener('click', ev => { ev.stopPropagation(); speak(line.zh, ttsRate); });
+      pyline.appendChild(py); pyline.appendChild(play);
+      turn.appendChild(pyline);
+      turn.appendChild(el('div', 'zh', (line.sp ? '<span class="who">' + line.sp + '：</span>' : '') + line.zh));
+      turn.appendChild(el('div', 'en', line.en));
+      inner.appendChild(turn);
+    });
+
+    const bar = el('div', 'bar');
+    const all = el('button', 'btn ghost small');
+    all.textContent = '🔊 朗读整篇（当前速度）';
+    all.addEventListener('click', () => speak(ls.lines.map(l => l.zh).join('。'), ttsRate));
+    const slow = el('button', 'btn ghost small');
+    slow.textContent = '🐢 逐句慢读（0.6）';
+    slow.addEventListener('click', () => speak(ls.lines.map(l => l.zh).join('。'), 0.6));
+    bar.appendChild(all); bar.appendChild(slow);
+    inner.appendChild(bar);
+
+    inner.appendChild(el('h3', 'sec', '📌 重点词汇'));
+    let table = '<table class="vocab">';
+    ls.vocab.forEach(v => {
+      table += '<tr><td>' + v[0] + '</td><td>' + v[1] + '</td><td class="en">' + v[2] + '</td></tr>';
+    });
+    table += '</table>';
+    inner.appendChild(el('div', '', table));
+
+    inner.appendChild(el('h3', 'sec', '🧩 必考句型'));
+    ls.patterns.forEach(p => {
+      inner.appendChild(el('div', 'pat',
+        '<b>' + p.p + '</b>　<span style="color:rgb(12,130,100)">' + p.py + '</span><br>' +
+        '<span class="ex">' + p.ex + '</span><br>' +
+        '<span class="tr">' + p.tr + '</span>'));
+    });
+
+    inner.appendChild(el('h3', 'sec', '🎤 口语任务（说完录音）'));
+    const ol = el('ol', 'tasks');
+    ls.tasks.forEach(t => ol.appendChild(el('li', '', t)));
+    inner.appendChild(ol);
+    attachRecorder(inner);
+
+    inner.appendChild(el('h3', 'sec', '✅ 打卡'));
+    const done = el('label', 'done');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = localStorage.getItem('done5_' + ls.id) === '1';
+    cb.addEventListener('change', () => {
+      localStorage.setItem('done5_' + ls.id, cb.checked ? '1' : '0');
+      updateProgress();
+    });
+    done.appendChild(cb);
+    done.appendChild(document.createTextNode(' 我已练过这一课'));
+    inner.appendChild(done);
+
+    card.appendChild(inner);
+    wrap.appendChild(card);
+  });
+}
+
+/* ============ 渲染：发音专项 ============ */
+
+const TONE_SVG =
+  '<svg class="tone-svg" viewBox="0 0 340 120" role="img" aria-label="普通话四声调值曲线">' +
+  '<line x1="14" y1="104" x2="330" y2="104" stroke="#e2eaf4" stroke-width="1.5"/>' +
+  '<line x1="14" y1="20" x2="14" y2="104" stroke="#e2eaf4" stroke-width="1.5"/>' +
+  '<text x="6" y="14" font-size="11" fill="#57687b">调值 5=最高</text>' +
+  '<path d="M28 24 L96 24" stroke="#1a73e8" stroke-width="3.5" fill="none"/>' +
+  '<text x="30" y="16" font-size="12" fill="#1a73e8">一声 55</text>' +
+  '<path d="M112 26 L180 96" stroke="#0f9d78" stroke-width="3.5" fill="none"/>' +
+  '<text x="114" y="16" font-size="12" fill="#0f9d78">二声 35</text>' +
+  '<path d="M196 44 L232 100 L268 34" stroke="#e8710a" stroke-width="3.5" fill="none"/>' +
+  '<text x="198" y="16" font-size="12" fill="#e8710a">三声 214</text>' +
+  '<path d="M284 26 L330 100" stroke="#c82828" stroke-width="3.5" fill="none"/>' +
+  '<text x="272" y="16" font-size="12" fill="#c82828">四声 51</text>' +
+  '</svg>';
+
+const TIME_SVG =
+  '<svg class="time-svg" viewBox="0 0 320 80" role="img" aria-label="每天15分钟时间分配">' +
+  '<rect x="10" y="22" width="120" height="26" rx="6" fill="#1a73e8"/>' +
+  '<rect x="130" y="22" width="100" height="26" rx="6" fill="#0f9d78"/>' +
+  '<rect x="230" y="22" width="80" height="26" rx="6" fill="#e8710a"/>' +
+  '<text x="70" y="39" font-size="12" fill="#ffffff" text-anchor="middle">拼音朗读 6 分</text>' +
+  '<text x="180" y="39" font-size="12" fill="#ffffff" text-anchor="middle">跟读 5 分</text>' +
+  '<text x="270" y="39" font-size="12" fill="#ffffff" text-anchor="middle">录音 4 分</text>' +
+  '<text x="10" y="66" font-size="12.5" fill="#57687b">共 15 分钟：读拼音 → 跟标准音 → 录音自听</text>' +
+  '</svg>';
+
+function renderPron(){
+  const wrap = document.getElementById('pron');
+  wrap.innerHTML = '';
+  wrap.appendChild(el('div', 'tip',
+    '💡 每天挑 1–2 组练 10 分钟：点单词听发音 → 自己跟读 → 录音对比。重点练 ü、翘舌 zh/ch/sh、以及声调。'));
+
+  const chart = el('div', 'card');
+  chart.appendChild(el('h3', 'sec', '📈 四声调值：一句话记住走向'));
+  chart.appendChild(el('div', '', TONE_SVG));
+  chart.appendChild(el('div', '', '<span style="font-size:14px;color:#57687b">一声又平又长，二声往上爬，三声先降后升，四声像从高处掉下来。</span>'));
+  wrap.appendChild(chart);
+
+  PRON.forEach(g => {
+    const box = el('div', 'pron');
+    box.appendChild(el('h4', '', g.h));
+    const w = el('div', '');
+    g.words.forEach(pair => {
+      const span = el('span', 'w', '<span class="zh">' + pair[0] + '</span><small>' + pair[1] + '</small>');
+      span.title = '点击听发音';
+      span.addEventListener('click', () => speak(pair[0], 0.7));
+      w.appendChild(span);
+    });
+    box.appendChild(w);
+    box.appendChild(el('div', 'pat', g.tip));
+    wrap.appendChild(box);
+  });
+}
+
+/* ============ 渲染：纠正英式中文 + 小测 ============ */
+
+function renderFix(){
+  const wrap = document.getElementById('fix');
+  wrap.innerHTML = '';
+  wrap.appendChild(el('div', 'tip',
+    '💡 下面是说旅行话题时最常见的“英式中文”。先自己读左边错句，再看右边地道说法，最后照正确句造句并录音。'));
+
+  const quiz = el('div', 'card');
+  quiz.appendChild(el('h3', 'sec', '① 先来三道小测：哪一句更地道？'));
+  QUIZ.forEach((q, qi) => {
+    const box = el('div', '');
+    box.appendChild(el('h4', 'sub', '第 ' + (qi + 1) + ' 题　' + q.q));
+    const fb = el('div', 'quiz-fb', '点一下你的选择，立刻看结果。');
+    q.opts.forEach((text, oi) => {
+      const b = el('button', 'quiz-opt', text);
+      b.addEventListener('click', () => {
+        if(box.dataset.locked === '1') return;
+        box.dataset.locked = '1';
+        box.querySelectorAll('.quiz-opt').forEach((x, xi) => {
+          if(xi === q.a) x.classList.add('ok');
+          else if(xi === oi) x.classList.add('no');
+        });
+        fb.textContent = (oi === q.a ? '✅ 答对了！' : '❌ 再看看绿色那一句。') + q.why;
+        fb.style.color = oi === q.a ? '#0b6b50' : '#57687b';
+      });
+      box.appendChild(b);
+    });
+    box.appendChild(fb);
+    quiz.appendChild(box);
+  });
+  wrap.appendChild(quiz);
+
+  const list = el('div', 'card');
+  list.appendChild(el('h3', 'sec', '② 七组高频对照'));
+  FIXES.forEach((f, i) => {
+    list.appendChild(el('h4', 'sub', '第 ' + (i + 1) + ' 组'));
+    const g = el('div', 'fix');
+    g.appendChild(el('div', 'row x', '❌ ' + f.x));
+    g.appendChild(el('div', 'row v', '✅ ' + f.v));
+    g.appendChild(el('div', 'why', '为什么：' + f.why));
+    list.appendChild(g);
+  });
+  wrap.appendChild(list);
+}
+
+/* ============ 渲染：模拟考试 ============ */
+
+function renderExam(){
+  const wrap = document.getElementById('exam');
+  wrap.innerHTML = '';
+
+  const timerCard = el('div', 'card');
+  timerCard.appendChild(el('h3', 'sec', '⏱️ 计时器'));
+  const t = el('div', 'rec-row');
+  const sel = document.createElement('select');
+  [['热身 3 分钟',3],['朗读 3 分钟',3],['问答 5 分钟',5],['话题陈述 2 分钟',2],['整场 12 分钟',12]].forEach(o => {
+    const op = document.createElement('option'); op.value = o[1]; op.textContent = o[0]; sel.appendChild(op);
+  });
+  const clock = el('div', 'clock', '03:00');
+  const start = el('button', 'btn', '▶ 开始');
+  const pause = el('button', 'btn ghost', '⏸ 暂停');
+  const reset = el('button', 'btn ghost', '↺ 重置');
+  t.appendChild(sel); t.appendChild(clock); t.appendChild(start); t.appendChild(pause); t.appendChild(reset);
+  timerCard.appendChild(t);
+
+  let remain = 180, running = false, id = null;
+  function show(){
+    const m = String(Math.floor(remain/60)).padStart(2,'0');
+    const s = String(remain%60).padStart(2,'0');
+    clock.textContent = m + ':' + s;
+  }
+  function stopTick(){ if(id){ clearInterval(id); id = null; } running = false; }
+  function tick(){
+    if(remain > 0){ remain--; show(); }
+    else { stopTick(); speak('时间到了，请停下来。', 1); clock.style.color = 'rgb(200,40,40)'; }
+  }
+  show();
+  sel.addEventListener('change', () => { stopTick(); remain = parseInt(sel.value,10)*60; clock.style.color = 'rgb(26,115,232)'; show(); });
+  start.addEventListener('click', () => { if(running) return; running = true; clock.style.color = 'rgb(26,115,232)'; id = setInterval(tick, 1000); });
+  pause.addEventListener('click', () => { stopTick(); });
+  reset.addEventListener('click', () => { stopTick(); remain = parseInt(sel.value,10)*60; clock.style.color = 'rgb(26,115,232)'; show(); });
+  wrap.appendChild(timerCard);
+
+  const flow = el('div', 'card');
+  flow.appendChild(el('h3', 'sec', '📋 考试流程（建议 12 分钟）'));
+  flow.appendChild(el('ol', 'tasks',
+    '<li><b>热身 3 分钟</b>：问候 + 简单问答（最近去哪儿旅行了？喜欢旅行吗？）。</li>' +
+    '<li><b>朗读 3 分钟</b>：抽 1 课，先慢读一遍，再正常速度读一遍。</li>' +
+    '<li><b>问答 5 分钟</b>：老师从下面题库问 4–5 题，学生用课文句型作答。</li>' +
+    '<li><b>话题陈述 2 分钟</b>：就“我的一次旅行”说 6–8 句（去了哪儿、怎么去、住哪儿、看了什么）。</li>' +
+    '<li><b>反馈 2 分钟</b>：只纠 1–2 个最重要的问题。</li>'));
+  wrap.appendChild(flow);
+
+  const qs = el('div', 'card');
+  qs.appendChild(el('h3', 'sec', '❓ 问答题库（老师用 / 学生自测）'));
+  EXAM_QS.forEach((q, i) => {
+    qs.appendChild(el('div', 'qitem', '<span class="n">' + (i+1) + '</span><span>' + q + '</span>'));
+  });
+  const qbar = el('div', 'bar');
+  const listen = el('button', 'btn ghost small');
+  listen.textContent = '🔊 把题库连起来读一遍';
+  listen.addEventListener('click', () => speak(EXAM_QS.join('。'), 0.75));
+  qbar.appendChild(listen);
+  qs.appendChild(qbar);
+  wrap.appendChild(qs);
+
+  const score = el('div', 'card');
+  score.appendChild(el('h3', 'sec', '📝 评分表（每次只重点纠一项）'));
+  score.appendChild(el('div', '',
+    '<table class="score">' +
+    '<tr><th>维度</th><th>观察点</th><th>本次 /5</th></tr>' +
+    '<tr><td>语音语调</td><td>声调、ü、翘舌音</td><td></td></tr>' +
+    '<tr><td>词汇</td><td>是否用上课文重点词</td><td></td></tr>' +
+    '<tr><td>语法</td><td>是否出现英式中文</td><td></td></tr>' +
+    '<tr><td>连贯性</td><td>能否成句、少停顿</td><td></td></tr>' +
+    '</table>'));
+  wrap.appendChild(score);
+}
+
+/* ============ 渲染：学习计划 ============ */
+
+function updateProgress(){
+  const total = LESSONS.length || 1;
+  let n = 0;
+  LESSONS.forEach(l => { if(localStorage.getItem('done5_' + l.id) === '1') n++; });
+  const pct = Math.round(n / total * 100);
+  const bar = document.getElementById('pbarI');
+  const label = document.getElementById('pbarL');
+  if(bar) bar.style.width = pct + '%';
+  if(label) label.textContent = '已完成 ' + n + ' / ' + total + ' 课（' + pct + '%）';
+}
+
+function renderPlan(){
+  const wrap = document.getElementById('plan');
+  wrap.innerHTML = '';
+  wrap.appendChild(el('div', 'tip',
+    '💡 基础偏弱的学生，练习要“短、频、有录音”。每天 15 分钟，比一周一次 2 小时有效得多。'));
+
+  const prog = el('div', 'card');
+  prog.appendChild(el('h3', 'sec', '📊 我的课文打卡进度'));
+  const label = el('div', '');
+  label.id = 'pbarL';
+  label.textContent = '还没开始';
+  const bar = el('div', 'pbar', '<i id="pbarI"></i>');
+  prog.appendChild(label); prog.appendChild(bar);
+  prog.appendChild(el('div', '', '<span style="font-size:13.5px;color:#57687b">在“课文跟读”页勾选“我已练过这一课”，这里就会自动更新。</span>'));
+  wrap.appendChild(prog);
+
+  const timeCard = el('div', 'card');
+  timeCard.appendChild(el('h3', 'sec', '⏳ 每天 15 分钟怎么分配'));
+  timeCard.appendChild(el('div', '', TIME_SVG));
+  timeCard.appendChild(el('div', '', '<span style="font-size:14px;color:#57687b">先把句子读顺，再跟着标准音低读一遍，最后录音说给自己听。</span>'));
+  wrap.appendChild(timeCard);
+
+  PLAN.forEach(p => {
+    const box = el('div', 'daycard');
+    const dh = el('div', 'dh', '<b>' + p.d + '</b><span class="min">' + p.min + ' 分钟</span>');
+    box.appendChild(dh);
+    const ul = el('ul', 'tasks');
+    p.items.forEach(it => ul.appendChild(el('li', '', it)));
+    box.appendChild(ul);
+    wrap.appendChild(box);
+  });
+
+  const goal = el('div', 'card');
+  goal.appendChild(el('h3', 'sec', '🎯 4 周目标'));
+  ['六课旅行材料都能用正常速度朗读，错音明显减少。',
+   '能不看拼音比较跟团游与自助游、酒店与民宿，各说 3–4 句。',
+   '能就“自然风景/名胜古迹、飞机座位、旅行拍照”各说一小段。',
+   '把最常见的 7 组英式中文句子改对，ü、翘舌音、三声错误明显减少。'].forEach(g => {
+    goal.appendChild(el('div', 'goal', '<span class="dot"></span><span>' + g + '</span>'));
+  });
+  wrap.appendChild(goal);
+  updateProgress();
+}
+
+/* ============ 交互 ============ */
+
+function initTabs(){
+  const links = document.querySelectorAll('nav a');
+  links.forEach(a => {
+    a.addEventListener('click', () => {
+      links.forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.getElementById(a.dataset.tab).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+}
+
+function initToggles(){
+  const tgPy = document.getElementById('tgPy');
+  const tgEn = document.getElementById('tgEn');
+  tgPy.addEventListener('click', () => {
+    const hidden = document.body.classList.toggle('no-py');
+    tgPy.textContent = '拼音：' + (hidden ? '隐藏' : '显示');
+    tgPy.classList.toggle('on', !hidden);
+    tgPy.setAttribute('aria-pressed', String(!hidden));
+  });
+  tgEn.addEventListener('click', () => {
+    const hidden = document.body.classList.toggle('no-en');
+    tgEn.textContent = '英文对照：' + (hidden ? '隐藏' : '显示');
+    tgEn.classList.toggle('on', !hidden);
+    tgEn.setAttribute('aria-pressed', String(!hidden));
+  });
+  document.body.classList.add('no-en');
+  tgEn.textContent = '英文对照：隐藏';
+  tgEn.classList.remove('on');
+  tgEn.setAttribute('aria-pressed', 'false');
+  tgPy.classList.add('on');
+  tgPy.setAttribute('aria-pressed', 'true');
+  document.getElementById('speakAll').addEventListener('click', () => {
+    const all = LESSONS.map(l => l.lines.map(x => x.zh).join('。')).join('。');
+    speak(all, 0.7);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderLessons();
+  renderPron();
+  renderFix();
+  renderExam();
+  renderPlan();
+  initTabs();
+  initToggles();
+  updateProgress();
+  if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged = () => {}; }
+});
+</script>
+</body>
+</html>
