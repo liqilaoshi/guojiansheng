@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汉语阅读模拟考试 · Reading Mock Exam</title>
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<style>
+  :root{
+    --ink:#1b2430; --sub:#57687b; --line:#e2eaf4;
+    --brand:rgb(26,115,232); --brand-rgb:26,115,232;
+    --brand2:rgb(15,157,120); --brand2-rgb:15,157,120;
+    --warm:#e8710a; --bad:rgb(200,40,40); --bad-rgb:200,40,40;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink); line-height:1.7; -webkit-text-size-adjust:100%;
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    background:
+      radial-gradient(900px 420px at 12% -8%, rgba(26,115,232,.10), transparent 62%),
+      radial-gradient(760px 400px at 92% 4%, rgba(15,157,120,.10), transparent 60%),
+      linear-gradient(180deg,#eff5fd 0%,#fbfaf5 46%,#f2f7ff 100%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:0 14px}
+  .hero{padding:26px 0 14px}
+  .hero h1{
+    margin:0; font-size:clamp(24px,6vw,36px); line-height:1.15; letter-spacing:.5px;
+    font-family:"Songti SC","STSong","SimSun",Georgia,serif; font-weight:700; color:#12304f;
+  }
+  .hero .sub{margin:8px 0 0; font-size:14px; color:var(--sub)}
+  .hero .scope{
+    display:inline-block; margin-top:12px; font-size:12.5px; letter-spacing:.6px;
+    background:rgba(var(--brand-rgb),.10); color:#12508f; border:1px solid rgba(var(--brand-rgb),.22);
+    border-radius:999px; padding:5px 13px;
+  }
+  .toggles{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .tg{
+    border:1px solid rgba(var(--brand-rgb),.35); background:rgba(255,255,255,.72); color:#14508f;
+    padding:8px 15px; border-radius:999px; font-size:13.5px; cursor:pointer;
+    transition:background .18s, color .18s, box-shadow .18s;
+  }
+  .tg:hover{background:#fff}
+  .tg.on{background:var(--brand); border-color:var(--brand); color:#fff; font-weight:600; box-shadow:0 4px 14px rgba(var(--brand-rgb),.28)}
+  .tg.hintok{background:rgba(var(--brand2-rgb),.14); border-color:rgba(var(--brand2-rgb),.5); color:#0b6b50}
+  nav{
+    position:sticky; top:0; z-index:30; background:rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  nav .navrow{display:flex; overflow-x:auto; max-width:900px; margin:0 auto; padding:0 6px}
+  nav a{
+    flex:0 0 auto; padding:13px 15px; font-size:14px; color:var(--sub); cursor:pointer;
+    border-bottom:3px solid transparent; white-space:nowrap; text-decoration:none; transition:color .18s, border-color .18s;
+  }
+  nav a:hover{color:var(--brand)}
+  nav a.active{color:var(--brand); border-bottom-color:var(--brand); font-weight:700}
+  main{padding:18px 0 70px}
+  section{display:none}
+  section.active{display:block; animation:fade .5s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes fade{from{opacity:.92; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .tip{
+    background:linear-gradient(135deg,#fff7e8,#fffdf8); border:1px solid #ffe2b8;
+    border-radius:14px; padding:12px 15px; font-size:14px; color:#7a4a00; margin-bottom:16px;
+  }
+  .tip.green{background:linear-gradient(135deg,#f0faf6,#fbfffd); border-color:#b8e8d6; color:#0b6b50}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:17px 16px; margin-bottom:16px; box-shadow:0 2px 10px rgba(20,50,90,.05);
+  }
+  h3.sec{font-size:16px; margin:0 0 10px; color:#12304f; font-weight:700; border-left:4px solid var(--brand); padding-left:9px}
+  h4.sub{font-size:15px; margin:14px 0 8px; color:rgb(11,120,92); font-weight:600}
+  .fold{cursor:pointer; user-select:none}
+  .fold .caret{float:right; color:var(--brand); font-size:13px; transition:transform .25s}
+  .folded .caret{transform:rotate(-90deg)}
+  .folded .foldbody{display:none}
+  table.wt{width:100%; border-collapse:collapse; font-size:14.5px}
+  table.wt td{border-bottom:1px solid var(--line); padding:7px 4px}
+  table.wt td:last-child{text-align:right; white-space:nowrap; color:#0b6b50; font-weight:700}
+  table.wt tfoot td{font-weight:700; color:#12304f}
+
+  /* 词 / 拼音 tooltip */
+  .w{border-radius:3px}
+  body.help-on .w{cursor:help; border-bottom:1px dotted rgba(var(--brand2-rgb),.6)}
+  body.help-on .w:hover{background:rgba(var(--brand2-rgb),.16)}
+  #tip{
+    position:fixed; z-index:90; display:none; pointer-events:none;
+    background:#0f1c2b; color:#fff; border-radius:11px; padding:8px 12px; font-size:13.5px;
+    box-shadow:0 8px 24px rgba(15,28,43,.32); max-width:280px;
+  }
+  #tip .tpy{color:#8fe4c8; font-size:15px; font-weight:700; letter-spacing:.3px}
+  #tip .ten{color:#e8eef7; font-size:13px; margin-top:2px}
+  #tip .thz{color:#9fb2c8; font-size:12px; margin-top:2px}
+
+  /* 题目 */
+  .qcard{border:1px solid var(--line); border-radius:14px; padding:14px 14px 12px; margin-bottom:13px; background:#fff}
+  .qtxt{font-size:16.5px; line-height:2.05; color:#101a26}
+  .qno{
+    display:inline-block; min-width:25px; height:25px; line-height:25px; text-align:center;
+    background:rgba(var(--brand-rgb),.12); color:#12508f; border-radius:8px; font-size:12.5px; font-weight:700; margin-right:7px;
+  }
+  .blank{display:inline-block; min-width:66px; border-bottom:2px solid var(--brand); text-align:center; color:#12508f; font-weight:700}
+  .blank.filled{border-bottom-color:var(--brand2)}
+  .en{color:var(--sub); font-size:14px; margin-top:5px}
+  body:not(.en-on) .en{display:none}
+  .note{color:var(--sub); font-size:14px}
+  .opts{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+  .opt{
+    padding:8px 14px; border:1px solid rgba(var(--brand-rgb),.35); border-radius:10px;
+    background:#fff; color:#14508f; font-size:15.5px; cursor:pointer; transition:background .16s, border-color .16s;
+  }
+  .opt:hover{background:#f4f8fe}
+  .opt.ok{background:rgba(15,157,120,.16); border-color:var(--brand2); color:#0b6b50; font-weight:700}
+  .opt.bad{background:rgba(var(--bad-rgb),.12); border-color:var(--bad); color:#8f2018; text-decoration:line-through}
+  .fb{margin-top:10px; padding:10px 12px; border-radius:10px; font-size:14.5px; background:#f6f9fe; border-left:3px solid var(--brand)}
+  .fb.ok{background:#f0faf6; border-left-color:var(--brand2)}
+  .fb.bad{background:#fdf3f3; border-left-color:var(--bad)}
+  .fb.hidden,.refbox.hidden,.doneTip.hidden,.timer.hidden,.res.hidden{display:none}
+  .ta{
+    width:100%; margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:9px 11px;
+    font-size:15px; font-family:inherit; line-height:1.7; resize:vertical;
+  }
+  .row{display:flex; align-items:center; gap:9px; margin-top:9px; flex-wrap:wrap}
+  .btn{
+    border:none; border-radius:10px; padding:9px 15px; font-size:14px; cursor:pointer;
+    background:var(--brand); color:#fff; font-weight:600; transition:filter .16s;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:#f4f8fe; color:#12508f; border:1px solid rgba(var(--brand-rgb),.3); font-weight:500}
+  .btn.warn{background:var(--warm)}
+  .btn.badbtn{background:var(--bad)}
+  .tag{font-size:12.5px; color:#0b6b50; background:rgba(var(--brand2-rgb),.13); border-radius:999px; padding:3px 10px}
+  .refbox{margin-top:10px; padding:11px 12px; border-radius:11px; background:linear-gradient(135deg,#fff7e8,#fffdf8); border:1px solid #ffe2b8}
+  .refline{font-size:15px; color:#7a4a00}
+  .refline b{color:#8a4b00}
+  .selfgrade{margin-top:9px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13.5px; color:var(--sub)}
+  .sg{border:1px solid rgba(var(--brand2-rgb),.45); background:#fff; color:#0b6b50; border-radius:9px; padding:6px 11px; font-size:13px; cursor:pointer}
+  .sg.on{background:var(--brand2); color:#fff; border-color:var(--brand2); font-weight:700}
+  .lesson .py{color:rgb(12,130,100); font-size:13px}
+  .who{font-weight:700; color:var(--warm); font-size:14px}
+  .turn{margin-bottom:11px}
+  .passage p{margin:0 0 12px}
+  .passage{font-size:16.5px; line-height:2.1}
+
+  /* 考试模式 */
+  .exambar{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .exambar select{font-size:14px; padding:7px 10px; border-radius:9px; border:1px solid var(--line); background:#fff}
+  .timer{font-family:"SF Mono","Menlo","Consolas",monospace; font-size:20px; font-weight:700; color:#12304f; background:#eef4fd; border-radius:10px; padding:5px 13px}
+  .timer.low{color:#8f2018; background:#fdf0f0}
+  .scorebox{margin-top:14px; padding:16px; border-radius:14px; background:linear-gradient(135deg,#eef4fd,#f7fbf6); border:1px solid var(--line)}
+  .scorebox .big{font-size:30px; font-weight:700; color:#0b6b50; font-family:"SF Mono","Menlo",monospace}
+  .res{margin-top:12px}
+  .bar{display:flex; align-items:center; gap:10px; font-size:14.5px; margin:6px 0}
+  .bar .nm{flex:1}
+  .bar .pb{flex:0 0 130px; height:9px; background:#e9f1fb; border-radius:999px; overflow:hidden}
+  .bar .pb i{display:block; height:100%; background:linear-gradient(90deg,var(--brand),var(--brand2))}
+  .bar .vl{flex:0 0 74px; text-align:right; font-family:"SF Mono","Menlo",monospace; color:#12304f}
+
+  /* 闪卡 */
+  .cg{display:flex; flex-wrap:wrap; gap:8px}
+  .cw{border:1px solid var(--line); background:#fff; border-radius:10px; padding:7px 12px; font-size:16px; cursor:pointer}
+  .cw:hover{background:#f4f8fe}
+  .cw b{color:#12304f}
+  .cw span{display:block; font-size:12.5px; color:rgb(12,130,100)}
+  .cw .cwmeta{font-size:11.5px; color:#9aabc0; margin-top:2px}
+  .flash{margin-top:14px; text-align:center; padding:22px 16px; border-radius:16px; background:linear-gradient(135deg,#f7fbff,#f3faf6); border:1px solid var(--line)}
+  .flash .face{font-size:34px; font-weight:700; color:#12304f; min-height:52px; cursor:pointer; font-family:"Songti SC","STSong",serif}
+  .flash .back{margin-top:8px; font-size:19px; color:rgb(12,130,100); font-weight:700}
+  .flash .backen{font-size:15px; color:var(--sub); margin-top:3px}
+  .flash .cap{font-size:13px; color:var(--sub); margin-top:10px}
+  .stat{display:flex; gap:16px; flex-wrap:wrap; font-size:14px; color:var(--sub)}
+  footer{text-align:center; color:var(--sub); font-size:12.5px; padding:6px 14px 44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>汉语阅读模拟考试</h1>
+    <p class="sub">Reading Skills and Use of Language · 满分 50 分 · 练习模式 + 考试模式</p>
+    <span class="scope">练习模式带帮助：鼠标滑过任何字词 → 拼音＋英文 &nbsp;|&nbsp; 考试模式带计时器，无帮助</span>
+    <div class="toggles">
+      <button class="tg" id="helpBtn">🔤 帮助 Help<span class="py">：滑到字词看拼音＋英文</span></button>
+      <button class="tg" id="enBtn">🇬🇧 显示英文 Show English</button>
+      <button class="tg" id="jumpCards">🗂 闪卡 Flashcards</button>
+    </div>
+  </header>
+
+  <nav>
+    <div class="navrow">
+      <a class="active" data-t="s-intro">考试说明 Overview</a>
+      <a data-t="s-practice">练习模式 Practice</a>
+      <a data-t="s-exam">考试模式 Mock Exam</a>
+      <a data-t="s-cards">闪卡复习 Flashcards</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="s-intro" class="active">
+      <div class="tip">考试范围：<b>SECTION B: Reading Skills and Use of Language（50 marks）</b>。下面把它做成四个部分，练习模式可以逐题做、即时看对错与讲解；考试模式计时、满分 50 分、做完统一批改。</div>
+      <div class="card">
+        <h3 class="sec">分数分配 Marks</h3>
+        <table class="wt"><tbody id="wtBody"></tbody><tfoot><tr><td>Total 合计</td><td>50 分</td></tr></tfoot></table>
+        <p class="note">Task 1 has a bank of 36 items; the mock exam picks 10 of them at random (1 mark each). Practice mode keeps all 36.</p>
+      </div>
+      <div class="card">
+        <h3 class="sec">两种模式怎么用 How the two modes work</h3>
+        <div class="res">
+          <div class="bar"><span class="nm">练习模式 Practice</span></div>
+          <div class="note">① 打开顶部「帮助 Help」→ 鼠标滑到任何一个字或词，就会显示拼音和英文意思；再点一次就关闭。</div>
+          <div class="note">② 选择题点一下立刻知道对错，配英文讲解；问答题和写作对照参考答案自己打分（自批）。</div>
+          <div class="note">③ 做完所有练习后，把滑过的字词自动做成一套闪卡，复习错题和不熟的词。</div>
+          <div class="bar" style="margin-top:14px"><span class="nm">考试模式 Mock Exam</span></div>
+          <div class="note">① 自选时长（15/20/25/30 分钟），开始后有倒计时；② 没有帮助、没有即时答案；③ 交卷后自动判客观题，主观题给出参考答案由你自批，满分 50 分。</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="s-practice">
+      <div class="tip green" id="helpState">帮助功能当前：<b>关闭</b>。打开顶部「帮助 Help」后，滑到任何一个字或词都会显示拼音和英文意思。</div>
+      <div class="card lesson" id="partA">
+        <h3 class="sec fold" data-fold="partA">Task 1　选词填空 Choose the correct option（共 36 题）<span class="caret">⌄</span></h3>
+        <div class="foldbody">
+          <p class="note">Fill in each blank with the right option, then tap it. You will see “Correct” or “Try again” at once.</p>
+          <div id="pracA"></div>
+        </div>
+      </div>
+      <div class="card lesson" id="partB">
+        <h3 class="sec fold" data-fold="partB">Task 2　对话与问答 Dialogue &amp; Questions<span class="caret">⌄</span></h3>
+        <div class="foldbody">
+          <p class="note">Read the dialogue first. Then answer the four questions in English, and write the WeChat message. Compare with the reference answers and grade yourself.</p>
+          <div id="pracB1"></div>
+          <div id="pracB2"></div>
+        </div>
+      </div>
+      <div class="card lesson" id="partC">
+        <h3 class="sec fold" data-fold="partC">Task 3　短文阅读 Reading<span class="caret">⌄</span></h3>
+        <div class="foldbody">
+          <div id="pracC1"></div>
+          <div id="pracC2"></div>
+        </div>
+      </div>
+      <div class="card lesson" id="partD">
+        <h3 class="sec fold" data-fold="partD">Task 4　语句理解 Statements<span class="caret">⌄</span></h3>
+        <div class="foldbody"><div id="pracD"></div></div>
+      </div>
+      <div class="card doneTip hidden" id="doneTip">
+        <h3 class="sec">练习全部完成！All practice done</h3>
+        <p class="en" id="doneText"></p>
+        <div class="row"><button class="btn" id="toCards">去看闪卡 Go to flashcards</button></div>
+      </div>
+    </section>
+
+    <section id="s-exam">
+      <div class="tip">考试模式：有计时器，<b>没有帮助功能</b>、没有即时答案。满分 50 分。进入后帮助会自动关闭。</div>
+      <div class="card">
+        <h3 class="sec">开始考试 Start</h3>
+        <div class="exambar">
+          <label>时长 Duration：
+            <select id="durSel">
+              <option value="15">15 分钟</option>
+              <option value="20" selected>20 分钟</option>
+              <option value="25">25 分钟</option>
+              <option value="30">30 分钟</option>
+            </select>
+          </label>
+          <button class="btn" id="startExam">开始 Start</button>
+          <div class="timer hidden" id="timer">20:00</div>
+          <button class="btn badbtn hidden" id="submitExam">交卷 Submit</button>
+        </div>
+        <p class="note" style="margin-top:10px">Task 1：从 36 题中随机抽 10 题，每题 1 分；Task 2 问答每题 3 分、微信 4 分；Task 3 标题 4 分、选择每题 3 分；Task 4 每题 2 分。</p>
+      </div>
+      <div id="examBody"></div>
+      <div id="examResult"></div>
+    </section>
+
+    <section id="s-cards">
+      <div class="tip green">闪卡来自练习模式：打开「帮助 Help」后，你滑过的每一个字或词都会自动收进来；做错的选择题，它的正确答案词也会自动收进闪卡（标 ⭐）。滑过次数多的排在最前面，点卡片就能看到拼音和英文。</div>
+      <div class="card">
+        <h3 class="sec">已收集的字词 Collected words</h3>
+        <div class="stat"><span>数量 Count：<b id="cwCount">0</b></span><span id="pracProgress"></span></div>
+        <div class="row"><button class="btn" id="reviewBtn">开始复习 Start review</button><button class="btn ghost" id="clearBtn">清空 Clear</button></div>
+        <div class="cg" id="cwGrid" style="margin-top:12px"></div>
+        <div id="flashWrap"></div>
+      </div>
+    </section>
+  </main>
+  <footer>汉语阅读模拟考试 · 练习与考试双模式 · 内容取自 SECTION B: Reading Skills and Use of Language</footer>
+</div>
+<div id="tip"></div>
+
+<script>
+const DATA = {"p1":[{"no":1,"parts":[[{"t":"w","s":"除了","py":"chú le","en":"besides; except"},{"t":"w","s":"会","py":"huì","en":"can; know how to"},{"t":"w","s":"说","py":"shuō","en":"speak; say"},{"t":"w","s":"汉语","py":"hàn yǔ","en":"Chinese language"}],{"blank":true},[{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"还","py":"hái","en":"still; also"},{"t":"w","s":"会","py":"huì","en":"can; know how to"},{"t":"w","s":"说","py":"shuō","en":"speak; say"},{"t":"w","s":"法语","py":"fǎ yǔ","en":"French"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"以后","py":"yǐ hòu","en":"after; from now on"}],"s":"以后"},{"toks":[{"t":"w","s":"以上","py":"yǐ shàng","en":"more than; above"}],"s":"以上"},{"toks":[{"t":"w","s":"以前","py":"yǐ qián","en":"before"}],"s":"以前"},{"toks":[{"t":"w","s":"以外","py":"yǐ wài","en":"besides; other than"}],"s":"以外"}],"ans":"以外","why":"“除了……以外” is a fixed pattern: Besides Chinese, he can also speak French.","en":"Besides Chinese, he can also speak French."},{"no":2,"parts":[[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"十年前","py":"shí nián qián","en":"ten years ago"},{"t":"w","s":"开始","py":"kāi shǐ","en":"begin; start"},{"t":"w","s":"学","py":"xué","en":"study; learn"},{"t":"w","s":"汉语","py":"hàn yǔ","en":"Chinese language"}],{"blank":true},[{"t":"p","s":"，"},{"t":"w","s":"所以","py":"suǒ yǐ","en":"so; therefore"},{"t":"w","s":"汉语","py":"hàn yǔ","en":"Chinese language"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"好","py":"hǎo","en":"good; well"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"}],"s":"得"},{"toks":[{"t":"w","s":"地","py":"de","en":"adverbial particle (de)"}],"s":"地"},{"toks":[{"t":"w","s":"了","py":"le","en":"completed"}],"s":"了"},{"toks":[{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"}],"s":"的"}],"ans":"的","why":"“是……的” emphasizes time/place/manner. It is in this pattern that 的 appears: He (it was ten years ago) began learning Chinese.","en":"It was ten years ago that he began learning Chinese, so his Chinese is very good."},{"no":3,"parts":[[{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"},{"t":"w","s":"早点儿","py":"zǎo diǎnr","en":"a bit earlier"},{"t":"w","s":"出发","py":"chū fā","en":"depart; set off"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"会迟到","py":"huì chí dào","en":"will be late"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"一定","py":"yí dìng","en":"certainly; must"}],"s":"一定"},{"toks":[{"t":"w","s":"就是","py":"jiù shì","en":"just; precisely"}],"s":"就是"},{"toks":[{"t":"w","s":"不然","py":"bù rán","en":"(if) not; otherwise"}],"s":"不然"},{"toks":[{"t":"w","s":"还是","py":"hái shì","en":"or; still"}],"s":"还是"}],"ans":"不然","why":"“不然” = otherwise. You must set off earlier, otherwise you will be late.","en":"You must set off a bit earlier, or you will be late."},{"no":4,"parts":[[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"喜欢","py":"xǐ huān","en":"like"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"淘宝","py":"táo bǎo","en":"Taobao (online shopping site)"},{"t":"w","s":"上","py":"shàng","en":"up; on"},{"t":"w","s":"买东西","py":"mǎi dōng xī","en":"go shopping; buy things"},{"t":"p","s":"，"},{"t":"w","s":"因为","py":"yīn wèi","en":"because"},{"t":"w","s":"打折","py":"dǎ zhé","en":"discount"},{"t":"w","s":"活动","py":"huó dòng","en":"activity; event"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"p","s":"，"}],{"blank":true},[{"t":"p","s":"，"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"用","py":"yòng","en":"use"},{"t":"w","s":"出门","py":"chū mén","en":"go out; leave home"},{"t":"p","s":"，"},{"t":"w","s":"方便极了","py":"fāng biàn jí le","en":"extremely convenient"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"还好","py":"hái hǎo","en":"not bad; luckily"}],"s":"还好"},{"toks":[{"t":"w","s":"最好","py":"zuì hǎo","en":"had better; best"}],"s":"最好"},{"toks":[{"t":"w","s":"所以","py":"suǒ yǐ","en":"so; therefore"}],"s":"所以"},{"toks":[{"t":"w","s":"再说","py":"zài shuō","en":"besides; moreover"}],"s":"再说"}],"ans":"再说","why":"“再说” adds one more reason: besides, going out is not even needed.","en":"He likes shopping on Taobao: there are many discounts, and besides, you need not go out — it is very convenient."},{"no":5,"parts":[[{"t":"w","s":"他","py":"tā","en":"he; him"}],{"blank":true},[{"t":"w","s":"着","py":"zhe / zháo","en":"aspect particle: ongoing state"},{"t":"w","s":"眼镜","py":"yǎn jìng","en":"glasses"},{"t":"p","s":"，"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"差点儿","py":"chà diǎnr","en":"almost; nearly"},{"t":"w","s":"没","py":"méi","en":"not have"},{"t":"w","s":"认出","py":"rèn chū","en":"recognize"},{"t":"w","s":"来","py":"lái","en":"come"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"带","py":"dài","en":"carry; bring"}],"s":"带"},{"toks":[{"t":"w","s":"穿","py":"chuān","en":"wear (clothes)"}],"s":"穿"},{"toks":[{"t":"w","s":"戴","py":"dài","en":"wear (glasses/hat)"}],"s":"戴"},{"toks":[{"t":"w","s":"拿","py":"ná","en":"take; hold"}],"s":"拿"}],"ans":"戴","why":"“戴” is used for glasses, hats, watches. He was wearing glasses so I almost did not recognize him.","en":"He was wearing glasses; I almost did not recognize him."},{"no":6,"parts":[[{"t":"w","s":"刚到","py":"gāng dào","en":"just arrived"},{"t":"w","s":"宁波","py":"níng bō","en":"Ningbo (city in China)"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"时候","py":"shí hòu","en":"time; moment"},{"t":"p","s":"，"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"孤单","py":"gū dān","en":"lonely"},{"t":"p","s":"。"},{"t":"w","s":"过","py":"guò","en":"ever; past experience"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"学期","py":"xué qī","en":"semester; term"},{"t":"p","s":"，"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"适应","py":"shì yìng","en":"adapt to"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"这里","py":"zhè lǐ","en":"here"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"生活","py":"shēng huó","en":"life"},{"t":"p","s":"，"},{"t":"w","s":"也","py":"yě","en":"also; too"}],{"blank":true},[{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"宁波","py":"níng bō","en":"Ningbo (city in China)"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"爱上","py":"ài shàng","en":"fall in love with"}],"s":"爱上"},{"toks":[{"t":"w","s":"爱","py":"ài","en":"love"}],"s":"爱"},{"toks":[{"t":"w","s":"喜欢","py":"xǐ huān","en":"like"}],"s":"喜欢"},{"toks":[{"t":"w","s":"爱好","py":"ài hào","en":"hobby"}],"s":"爱好"}],"ans":"爱上","why":"“爱上” = fall in love with (a place). 爱好 is a noun: hobby.","en":"When I first arrived in Ningbo I felt lonely. After one semester I got used to life here and fell in love with Ningbo."},{"no":7,"parts":[[{"t":"w","s":"摄影","py":"shè yǐng","en":"photography"},{"t":"w","s":"社团","py":"shè tuán","en":"club; society"},{"t":"w","s":"会","py":"huì","en":"can; know how to"},{"t":"w","s":"组织","py":"zǔ zhī","en":"organize"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"大街小巷","py":"dà jiē xiǎo xiàng","en":"streets and lanes"},{"t":"w","s":"拍照","py":"pāi zhào","en":"take photos"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"活动","py":"huó dòng","en":"activity; event"},{"t":"p","s":"，"},{"t":"w","s":"可以","py":"kě yǐ","en":"can; may"},{"t":"w","s":"丰富","py":"fēng fù","en":"enrich; varied"},{"t":"w","s":"大家","py":"dà jiā","en":"everyone"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"课余生活","py":"kè yú shēng huó","en":"after-school life"},{"t":"p","s":"，"}],{"blank":true},[{"t":"p","s":"i"},{"t":"w","s":"人","py":"rén","en":"person; people"},{"t":"w","s":"都","py":"dōu","en":"all; both"},{"t":"w","s":"想","py":"xiǎng","en":"think; want"},{"t":"w","s":"报名参加","py":"bào míng cān jiā","en":"sign up for"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"连","py":"lián","en":"even; link"}],"s":"连"},{"toks":[{"t":"w","s":"和","py":"hé","en":"and; with"}],"s":"和"},{"toks":[{"t":"w","s":"跟","py":"gēn","en":"with; follow"}],"s":"跟"},{"toks":[{"t":"w","s":"把","py":"bǎ","en":"disposal particle (bǎ)"}],"s":"把"}],"ans":"连","why":"“连……都/也……” = even … . Even introverted people want to sign up.","en":"The photography club organizes photo walks in streets and lanes, which enriches everyone's free time — even introverted people want to join."},{"no":8,"parts":[[{"t":"w","s":"这","py":"zhè","en":"this"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"客厅","py":"kè tīng","en":"living room"},{"t":"w","s":"大是大","py":"dà shì dà","en":"big, it is big (concession)"},{"t":"p","s":"，"},{"t":"w","s":"不过","py":"bù guò","en":"however; but"},{"t":"w","s":"坐","py":"zuò","en":"sit; hold (capacity)"}],{"blank":true},[{"t":"w","s":"二十","py":"èr shí","en":"twenty"},{"t":"w","s":"个人","py":"gè rén","en":"person(s)"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"完","py":"wán","en":"finish"}],"s":"不完"},{"toks":[{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"下","py":"xià","en":"down; under"}],"s":"不下"},{"toks":[{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"},{"t":"w","s":"下","py":"xià","en":"down; under"}],"s":"得下"},{"toks":[{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"},{"t":"w","s":"了","py":"le","en":"completed"}],"s":"得了"}],"ans":"得下","why":"“坐得下” = can seat. The concession pattern 大是大 means “big, it is true, but…”.","en":"This living room is big, it is true, but it can seat twenty people."},{"no":9,"parts":[[{"t":"w","s":"女朋友","py":"nǚ péng yǒu","en":"girlfriend"},{"t":"w","s":"刚刚","py":"gāng gāng","en":"just now"},{"t":"w","s":"跟","py":"gēn","en":"with; follow"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"分手","py":"fēn shǒu","en":"break up"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"心情","py":"xīn qíng","en":"mood"},{"t":"w","s":"不好","py":"bù hǎo","en":"not good; in a bad mood"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"想吃","py":"xiǎng chī","en":"want to eat"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"怎么也不","py":"zěn me yě bù","en":"not at all; by no means"}],"s":"怎么也不"},{"toks":[{"t":"w","s":"什么都不","py":"shén me dōu bù","en":"nothing at all"}],"s":"什么都不"},{"toks":[{"t":"w","s":"谁都不","py":"shéi dōu bù","en":"nobody (does)"}],"s":"谁都不"},{"toks":[{"t":"w","s":"哪里都不","py":"nǎ li dōu bù","en":"nowhere (goes)"}],"s":"哪里都不"}],"ans":"什么都不","why":"“什么都不想吃” = does not want to eat anything at all.","en":"His girlfriend just broke up with him; he is in a bad mood and does not want to eat anything."},{"no":10,"parts":[[{"t":"w","s":"骑","py":"qí","en":"ride"},{"t":"w","s":"着","py":"zhe / zháo","en":"aspect particle: ongoing state"},{"t":"w","s":"自行车","py":"zì xíng chē","en":"bicycle"},{"t":"w","s":"游览","py":"yóu lǎn","en":"tour; sightsee"},{"t":"w","s":"洱海","py":"ěr hǎi","en":"Erhai Lake (in Yunnan)"}],{"blank":true},[{"t":"p","s":"，"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"才","py":"cái","en":"only then; just"},{"t":"w","s":"发现","py":"fā xiàn","en":"find out; discover"},{"t":"w","s":"这里","py":"zhè lǐ","en":"here"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"风景","py":"fēng jǐng","en":"scenery"},{"t":"w","s":"真","py":"zhēn","en":"really"},{"t":"w","s":"美","py":"měi","en":"beautiful"},{"t":"w","s":"啊","py":"a","en":"(exclamation particle)"},{"t":"p","s":"！"}]],"opts":[{"toks":[{"t":"w","s":"时候","py":"shí hòu","en":"time; moment"}],"s":"时候"},{"toks":[{"t":"w","s":"之后","py":"zhī hòu","en":"after; afterwards"}],"s":"之后"},{"toks":[{"t":"w","s":"以前","py":"yǐ qián","en":"before"}],"s":"以前"},{"toks":[{"t":"w","s":"以及","py":"yǐ jí","en":"and; as well as"}],"s":"以及"}],"ans":"之后","why":"“……之后，我才……” = only after … did I …. 时候 needs 的 before it (…的时候).","en":"Only after cycling around Erhai Lake did I find that the scenery here is really beautiful!"},{"no":11,"parts":[[{"t":"w","s":"最近","py":"zuì jìn","en":"recently"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"天气","py":"tiān qì","en":"weather"},{"t":"w","s":"真","py":"zhēn","en":"really"},{"t":"w","s":"奇怪","py":"qí guài","en":"strange"},{"t":"p","s":"，"},{"t":"w","s":"不是","py":"bú shì","en":"is not"},{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"冷","py":"lěng","en":"cold"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"热","py":"rè","en":"hot"},{"t":"p","s":"，"},{"t":"w","s":"变来变去","py":"biàn lái biàn qù","en":"keep changing"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"还是","py":"hái shì","en":"or; still"}],"s":"还是"},{"toks":[{"t":"w","s":"就是","py":"jiù shì","en":"just; precisely"}],"s":"就是"},{"toks":[{"t":"w","s":"而是","py":"ér shì","en":"but rather"}],"s":"而是"},{"toks":[{"t":"w","s":"真的","py":"zhēn de","en":"really; true"}],"s":"真的"}],"ans":"就是","why":"“不是……就是……” = if not A, then B; either … or ….","en":"The weather has been strange lately: either too cold or too hot — it keeps changing."},{"no":12,"parts":[[{"t":"w","s":"我","py":"wǒ","en":"I; me"}],{"blank":true},[{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"条","py":"tiáo","en":"(measure word for long things)"},{"t":"w","s":"微信","py":"wēi xìn","en":"WeChat"},{"t":"p","s":"，"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"说","py":"shuō","en":"speak; say"},{"t":"w","s":"下个周末","py":"xià gè zhōu mò","en":"next weekend"},{"t":"w","s":"要","py":"yào","en":"want; need; will"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"大理","py":"dà lǐ","en":"Dali (city in Yunnan)"},{"t":"w","s":"跑","py":"pǎo","en":"run"},{"t":"w","s":"马拉松","py":"mǎ lā sōng","en":"marathon"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"收到","py":"shōu dào","en":"receive"}],"s":"收到"},{"toks":[{"t":"w","s":"收获","py":"shōu huò","en":"harvest; gain"}],"s":"收获"},{"toks":[{"t":"w","s":"受到","py":"shòu dào","en":"receive (impact)"}],"s":"受到"},{"toks":[{"t":"w","s":"接受","py":"jiē shòu","en":"accept"}],"s":"接受"}],"ans":"收到","why":"“收到” is used for letters, messages, gifts: to receive.","en":"I received a WeChat message from her; she said she is going to run a marathon in Dali next weekend."},{"no":13,"parts":[[],{"blank":true},[{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"害怕","py":"hài pà","en":"be afraid of"},{"t":"w","s":"一个人","py":"yí gè rén","en":"alone; by oneself"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"陌生","py":"mò shēng","en":"unfamiliar; strange"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"地方","py":"dì fāng","en":"place"},{"t":"p","s":"，"},{"t":"w","s":"但","py":"dàn","en":"but"},{"t":"w","s":"这","py":"zhè","en":"this"},{"t":"w","s":"次","py":"cì","en":"time (occurrence)"},{"t":"w","s":"还是","py":"hái shì","en":"or; still"},{"t":"w","s":"打算","py":"dǎ suàn","en":"plan to; intend"},{"t":"w","s":"试一下","py":"shì yī xià","en":"give it a try"},{"t":"w","s":"自助游","py":"zì zhù yóu","en":"independent travel (not a tour group)"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"因为","py":"yīn wèi","en":"because"}],"s":"因为"},{"toks":[{"t":"w","s":"如果","py":"rú guǒ","en":"if"}],"s":"如果"},{"toks":[{"t":"w","s":"无论","py":"wú lùn","en":"no matter (what/how)"}],"s":"无论"},{"toks":[{"t":"w","s":"虽然","py":"suī rán","en":"although"}],"s":"虽然"}],"ans":"虽然","why":"“虽然……但……” = although … but …. 因为 would need 所以, 如果 needs 就/会.","en":"Although she is afraid of going to strange places alone, this time she still plans to try independent travel."},{"no":14,"parts":[[{"t":"w","s":"我们","py":"wǒ men","en":"we; us"},{"t":"w","s":"说好","py":"shuō hǎo","en":"agree; have an agreement"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"忙","py":"máng","en":"busy"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"忙","py":"máng","en":"busy"},{"t":"p","s":"，"},{"t":"w","s":"都","py":"dōu","en":"all; both"},{"t":"w","s":"应该","py":"yīng gāi","en":"should; ought to"},{"t":"w","s":"跟","py":"gēn","en":"with; follow"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"踢球","py":"tī qiú","en":"play ball (football)"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"因为","py":"yīn wèi","en":"because"}],"s":"因为"},{"toks":[{"t":"w","s":"如果","py":"rú guǒ","en":"if"}],"s":"如果"},{"toks":[{"t":"w","s":"无论","py":"wú lùn","en":"no matter (what/how)"}],"s":"无论"},{"toks":[{"t":"w","s":"虽然","py":"suī rán","en":"although"}],"s":"虽然"}],"ans":"无论","why":"“无论……都……” with a question form 忙不忙 = no matter whether you are busy or not.","en":"We agreed: no matter whether you are busy or not, you should come and play ball with me."},{"no":15,"parts":[[{"t":"w","s":"学习","py":"xué xí","en":"study; learn"},{"t":"w","s":"汉语","py":"hàn yǔ","en":"Chinese language"},{"t":"w","s":"时","py":"shí","en":"time"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"虽然","py":"suī rán","en":"although"},{"t":"w","s":"遇到","py":"yù dào","en":"meet; come across"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"问题","py":"wèn tí","en":"question; problem"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"还是","py":"hái shì","en":"or; still"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"喜欢","py":"xǐ huān","en":"like"},{"t":"w","s":"学习","py":"xué xí","en":"study; learn"},{"t":"w","s":"汉语","py":"hàn yǔ","en":"Chinese language"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"都","py":"dōu","en":"all; both"}],"s":"都"},{"toks":[{"t":"w","s":"就","py":"jiù","en":"then; just"}],"s":"就"},{"toks":[{"t":"w","s":"但","py":"dàn","en":"but"}],"s":"但"},{"toks":[{"t":"w","s":"来","py":"lái","en":"come"}],"s":"来"}],"ans":"但","why":"“虽然……但……” in the second clause we use 但/但是/可是.","en":"Although she met a lot of problems while learning Chinese, she still likes learning Chinese very much."},{"no":16,"parts":[[{"t":"w","s":"上","py":"shàng","en":"up; on"},{"t":"w","s":"大学","py":"dà xué","en":"university"},{"t":"w","s":"以后","py":"yǐ hòu","en":"after; from now on"},{"t":"p","s":"，"},{"t":"w","s":"遇到","py":"yù dào","en":"meet; come across"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"多","py":"duō","en":"many; much; how"}],{"blank":true},[{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"同学","py":"tóng xué","en":"classmate"},{"t":"p","s":"，"},{"t":"w","s":"如果","py":"rú guǒ","en":"if"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"遇到","py":"yù dào","en":"meet; come across"},{"t":"w","s":"什么","py":"shén me","en":"what"},{"t":"w","s":"问题","py":"wèn tí","en":"question; problem"},{"t":"p","s":"，"},{"t":"w","s":"他们","py":"tā men","en":"they; them"},{"t":"w","s":"会","py":"huì","en":"can; know how to"},{"t":"w","s":"帮助","py":"bāng zhù","en":"help"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"热情","py":"rè qíng","en":"warm; enthusiastic"}],"s":"热情"},{"toks":[{"t":"w","s":"热心","py":"rè xīn","en":"helpful; warm-hearted"}],"s":"热心"},{"toks":[{"t":"w","s":"活泼","py":"huó pō","en":"lively"}],"s":"活泼"},{"toks":[{"t":"w","s":"外向","py":"wài xiàng","en":"outgoing"}],"s":"外向"}],"ans":"热心","why":"“热心” describes a person who is eager to help; 热情 is about warm feelings/manner.","en":"After starting university I met many warm-hearted classmates; if I have a problem they help me."},{"no":17,"parts":[[{"t":"w","s":"小丽","py":"xiǎo lì","en":"Xiao Li (a person's name)"},{"t":"w","s":"三十","py":"sān shí","en":"thirty"}],{"blank":true},[{"t":"w","s":"还","py":"hái","en":"still; also"},{"t":"w","s":"没有","py":"méi yǒu","en":"not have; there is not"},{"t":"w","s":"男朋友","py":"nán péng yǒu","en":"boyfriend"},{"t":"p","s":"，"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"父母","py":"fù mǔ","en":"parents"},{"t":"w","s":"为","py":"wèi","en":"for"},{"t":"w","s":"这事","py":"zhè shì","en":"this matter"},{"t":"w","s":"发愁","py":"fā chóu","en":"worry about"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"多","py":"duō","en":"many; much; how"}],"s":"很多"},{"toks":[{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"大","py":"dà","en":"big; large"}],"s":"很大"},{"toks":[{"t":"w","s":"大概","py":"dà gài","en":"probably; about"}],"s":"大概"},{"toks":[{"t":"w","s":"出头儿","py":"chū tóur","en":"a bit more than (age)"}],"s":"出头儿"}],"ans":"出头儿","why":"“三十出头儿” = in her early thirties (a bit over thirty).","en":"Xiao Li is in her early thirties and still has no boyfriend; her parents worry about it."},{"no":18,"parts":[[{"t":"w","s":"最近","py":"zuì jìn","en":"recently"},{"t":"w","s":"王林","py":"wáng lín","en":"Wang Lin (a person's name)"},{"t":"w","s":"家","py":"jiā","en":"home; family"},{"t":"w","s":"里","py":"lǐ","en":"inside"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"经济","py":"jīng jì","en":"economic; financial"},{"t":"w","s":"条件","py":"tiáo jiàn","en":"condition; situation"},{"t":"w","s":"变差","py":"biàn chà","en":"become worse"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"打算","py":"dǎ suàn","en":"plan to; intend"},{"t":"w","s":"周末","py":"zhōu mò","en":"weekend"},{"t":"w","s":"兼职","py":"jiān zhí","en":"part-time job"}],{"blank":true},[{"t":"w","s":"减轻","py":"jiǎn qīng","en":"lighten; ease"},{"t":"w","s":"父母","py":"fù mǔ","en":"parents"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"经济","py":"jīng jì","en":"economic; financial"},{"t":"w","s":"压力","py":"yā lì","en":"pressure; stress"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"上","py":"shàng","en":"up; on"}],"s":"上"},{"toks":[{"t":"w","s":"下","py":"xià","en":"down; under"}],"s":"下"},{"toks":[{"t":"w","s":"来","py":"lái","en":"come"}],"s":"来"},{"toks":[{"t":"w","s":"去","py":"qù","en":"go"}],"s":"去"}],"ans":"来","why":"“兼职来减轻压力”: 来 links a purpose, = in order to.","en":"Recently Wang Lin's family finances got worse, so he plans to take a part-time job at weekends to ease his parents' financial pressure."},{"no":19,"parts":[[{"t":"w","s":"这","py":"zhè","en":"this"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"兼职","py":"jiān zhí","en":"part-time job"},{"t":"w","s":"一定","py":"yí dìng","en":"certainly; must"},{"t":"w","s":"要","py":"yào","en":"want; need; will"},{"t":"w","s":"做","py":"zuò","en":"do; make"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"能","py":"néng","en":"can; be able to"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"能","py":"néng","en":"can; be able to"},{"t":"w","s":"赚钱","py":"zhuàn qián","en":"make money"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"都","py":"dōu","en":"all; both"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"犹豫","py":"yóu yù","en":"hesitate"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"虽然","py":"suī rán","en":"although"}],"s":"虽然"},{"toks":[{"t":"w","s":"如果","py":"rú guǒ","en":"if"}],"s":"如果"},{"toks":[{"t":"w","s":"尽管","py":"jǐn guǎn","en":"even though; although"}],"s":"尽管"},{"toks":[{"t":"w","s":"不管","py":"bù guǎn","en":"no matter (what/how)"}],"s":"不管"}],"ans":"不管","why":"“不管……都……” = no matter whether … .","en":"He will definitely take this part-time job; no matter whether he can make money, he does not hesitate."},{"no":20,"parts":[[{"t":"w","s":"难怪","py":"nán guài","en":"no wonder"},{"t":"w","s":"那么","py":"nà me","en":"so; that"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"人","py":"rén","en":"person; people"},{"t":"w","s":"喜欢","py":"xǐ huān","en":"like"},{"t":"w","s":"坐","py":"zuò","en":"sit; hold (capacity)"},{"t":"w","s":"高铁","py":"gāo tiě","en":"high-speed train"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"旅行","py":"lǚ xíng","en":"travel"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"又快又舒服","py":"yòu kuài yòu shū fú","en":"fast and comfortable"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"看来","py":"kàn lái","en":"it seems; apparently"}],"s":"看来"},{"toks":[{"t":"w","s":"所以","py":"suǒ yǐ","en":"so; therefore"}],"s":"所以"},{"toks":[{"t":"w","s":"不管","py":"bù guǎn","en":"no matter (what/how)"}],"s":"不管"},{"toks":[{"t":"w","s":"原来","py":"yuán lái","en":"it turns out"}],"s":"原来"}],"ans":"原来","why":"“难怪……，原来……” = no wonder … it turns out …. 原来 states the real reason you have just realised.","en":"No wonder so many people like travelling by high-speed train — it turns out it is fast and comfortable."},{"no":21,"parts":[[{"t":"w","s":"如果","py":"rú guǒ","en":"if"},{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"报名参加","py":"bào míng cān jiā","en":"sign up for"},{"t":"w","s":"学校","py":"xué xiào","en":"school"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"羽毛球","py":"yǔ máo qiú","en":"badminton"},{"t":"w","s":"社团","py":"shè tuán","en":"club; society"},{"t":"p","s":"，"},{"t":"w","s":"一定","py":"yí dìng","en":"certainly; must"},{"t":"w","s":"会","py":"huì","en":"can; know how to"},{"t":"w","s":"有","py":"yǒu","en":"to have; there is"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"收获","py":"shōu huò","en":"harvest; gain"},{"t":"p","s":"，"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"仅","py":"jǐn","en":"only; merely"},{"t":"w","s":"能","py":"néng","en":"can; be able to"},{"t":"w","s":"提高","py":"tí gāo","en":"improve; raise"},{"t":"w","s":"打羽毛球","py":"dǎ yǔ máo qiú","en":"play badminton"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"技术","py":"jì shù","en":"skill; technique"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"能","py":"néng","en":"can; be able to"},{"t":"w","s":"交到","py":"jiāo dào","en":"make (friends)"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"新朋友","py":"xīn péng yǒu","en":"new friends"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"还","py":"hái","en":"still; also"}],"s":"还"},{"toks":[{"t":"w","s":"而","py":"ér","en":"and; but"}],"s":"而"},{"toks":[{"t":"w","s":"就","py":"jiù","en":"then; just"}],"s":"就"},{"toks":[{"t":"w","s":"再","py":"zài","en":"again"}],"s":"再"}],"ans":"还","why":"“不仅……还……” = not only … but also ….","en":"If you join the school badminton club you will gain a lot: not only can you improve your badminton skills, you can also make many new friends."},{"no":22,"parts":[[{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"喜欢","py":"xǐ huān","en":"like"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"p","s":"，"}],{"blank":true},[{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"中国","py":"zhōng guó","en":"China"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"国球","py":"guó qiú","en":"national ball game"},{"t":"w","s":"乒乓球","py":"pīng pāng qiú","en":"table tennis"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"最好","py":"zuì hǎo","en":"had better; best"}],"s":"最好"},{"toks":[{"t":"w","s":"难怪","py":"nán guài","en":"no wonder"}],"s":"难怪"},{"toks":[{"t":"w","s":"尤其","py":"yóu qí","en":"especially"}],"s":"尤其"},{"toks":[{"t":"w","s":"非常","py":"fēi cháng","en":"very"}],"s":"非常"}],"ans":"尤其","why":"“尤其” = especially.","en":"I like sports, especially table tennis, the national ball game of China."},{"no":23,"parts":[[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"从来没","py":"cóng lái méi","en":"never (before)"},{"t":"w","s":"想","py":"xiǎng","en":"think; want"}],{"blank":true},[{"t":"w","s":"好工作","py":"hǎo gōng zuò","en":"a good job"},{"t":"w","s":"这么","py":"zhè me","en":"so; such"},{"t":"w","s":"难找","py":"nán zhǎo","en":"hard to find"},{"t":"p","s":"，"},{"t":"w","s":"也许","py":"yě xǔ","en":"maybe; perhaps"},{"t":"w","s":"只","py":"zhǐ","en":"only"},{"t":"w","s":"能","py":"néng","en":"can; be able to"},{"t":"w","s":"做","py":"zuò","en":"do; make"},{"t":"w","s":"外卖","py":"wài mài","en":"food delivery"},{"t":"w","s":"骑手","py":"qí shǒu","en":"delivery rider"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"了","py":"le","en":"completed"}],"s":"了"},{"toks":[{"t":"w","s":"过","py":"guò","en":"ever; past experience"}],"s":"过"},{"toks":[{"t":"w","s":"完","py":"wán","en":"finish"}],"s":"完"},{"toks":[{"t":"w","s":"好","py":"hǎo","en":"good; well"}],"s":"好"}],"ans":"过","why":"“从来没想过” = has never thought (past experience uses 过).","en":"He has never thought that a good job would be so hard to find; maybe he can only work as a food-delivery rider."},{"no":24,"parts":[[],{"blank":true},[{"t":"w","s":"照顾","py":"zhào gù","en":"take care of"},{"t":"w","s":"小狗","py":"xiǎo gǒu","en":"puppy"},{"t":"w","s":"雪球","py":"xuě qiú","en":"Snowball (a dog's name)"},{"t":"p","s":"，"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"改变","py":"gǎi biàn","en":"change"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"自己","py":"zì jǐ","en":"oneself"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"生活","py":"shēng huó","en":"life"},{"t":"w","s":"习惯","py":"xí guàn","en":"habit"},{"t":"p","s":"，"},{"t":"w","s":"每","py":"měi","en":"every; each"},{"t":"w","s":"天","py":"tiān","en":"day; sky"},{"t":"w","s":"早睡早起","py":"zǎo shuì zǎo qǐ","en":"go to bed early and get up early"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"为了","py":"wèi le","en":"in order to"}],"s":"为了"},{"toks":[{"t":"w","s":"关于","py":"guān yú","en":"about; regarding"}],"s":"关于"},{"toks":[{"t":"w","s":"终于","py":"zhōng yú","en":"finally; at last"}],"s":"终于"},{"toks":[{"t":"w","s":"或者","py":"huò zhě","en":"or"}],"s":"或者"}],"ans":"为了","why":"“为了……” = in order to ….","en":"In order to take care of her puppy Snowball, she changed her habits and now goes to bed early and gets up early."},{"no":25,"parts":[[{"t":"w","s":"根据","py":"gēn jù","en":"according to"},{"t":"w","s":"专家","py":"zhuān jiā","en":"expert"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"}],{"blank":true},[{"t":"p","s":"，"},{"t":"w","s":"饮食","py":"yǐn shí","en":"diet; eating"},{"t":"w","s":"上","py":"shàng","en":"up; on"},{"t":"w","s":"要","py":"yào","en":"want; need; will"},{"t":"w","s":"少油少糖","py":"shǎo yóu shǎo táng","en":"less oil and less sugar"},{"t":"p","s":"，"},{"t":"w","s":"这样","py":"zhè yàng","en":"in this way"},{"t":"w","s":"对","py":"duì","en":"to; towards; correct"},{"t":"w","s":"身体","py":"shēn tǐ","en":"body; health"},{"t":"w","s":"比较","py":"bǐ jiào","en":"relatively; fairly"},{"t":"w","s":"好","py":"hǎo","en":"good; well"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"影响","py":"yǐng xiǎng","en":"influence; effect"}],"s":"影响"},{"toks":[{"t":"w","s":"习惯","py":"xí guàn","en":"habit"}],"s":"习惯"},{"toks":[{"t":"w","s":"建议","py":"jiàn yì","en":"suggest; advice"}],"s":"建议"},{"toks":[{"t":"w","s":"感受","py":"gǎn shòu","en":"feel; experience"}],"s":"感受"}],"ans":"建议","why":"“专家的建议” = expert's advice/suggestion.","en":"According to the expert's advice, we should use less oil and less sugar in our diet; that is better for health."},{"no":26,"parts":[[],{"blank":true},[{"t":"w","s":"养","py":"yǎng","en":"raise; keep (a pet)"},{"t":"w","s":"只","py":"zhǐ","en":"only"},{"t":"w","s":"小猫","py":"xiǎo māo","en":"kitten"},{"t":"w","s":"吧","py":"ba","en":"(suggestion particle)"},{"t":"p","s":"，"},{"t":"w","s":"养","py":"yǎng","en":"raise; keep (a pet)"},{"t":"w","s":"狗","py":"gǒu","en":"dog"},{"t":"w","s":"的话","py":"de huà","en":"if (colloquial)"},{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"麻烦","py":"má fán","en":"troublesome"},{"t":"p","s":"，"},{"t":"w","s":"每","py":"měi","en":"every; each"},{"t":"w","s":"天","py":"tiān","en":"day; sky"},{"t":"w","s":"都","py":"dōu","en":"all; both"},{"t":"w","s":"要","py":"yào","en":"want; need; will"},{"t":"w","s":"遛狗","py":"liú gǒu","en":"walk the dog"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"一定","py":"yí dìng","en":"certainly; must"}],"s":"一定"},{"toks":[{"t":"w","s":"还是","py":"hái shì","en":"or; still"}],"s":"还是"},{"toks":[{"t":"w","s":"或者","py":"huò zhě","en":"or"}],"s":"或者"},{"toks":[{"t":"w","s":"虽然","py":"suī rán","en":"although"}],"s":"虽然"}],"ans":"还是","why":"“还是……吧” = we had better … (a suggestion).","en":"You had better keep a kitten; keeping a dog is too troublesome because you have to walk it every day."},{"no":27,"parts":[[{"t":"w","s":"大学生","py":"dà xué shēng","en":"college student"},{"t":"w","s":"兼职","py":"jiān zhí","en":"part-time job"},{"t":"w","s":"有","py":"yǒu","en":"to have; there is"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"好处","py":"hǎo chù","en":"benefit; advantage"},{"t":"p","s":"，"},{"t":"w","s":"比如说","py":"bǐ rú shuō","en":"for example"},{"t":"p","s":"，"},{"t":"w","s":"可以","py":"kě yǐ","en":"can; may"},{"t":"w","s":"赚","py":"zhuàn","en":"earn"},{"t":"w","s":"一点儿","py":"yì diǎnr","en":"a little bit"},{"t":"w","s":"生活费","py":"shēng huó fèi","en":"living expenses"},{"t":"p","s":"，"},{"t":"w","s":"减轻","py":"jiǎn qīng","en":"lighten; ease"},{"t":"w","s":"父母","py":"fù mǔ","en":"parents"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"经济","py":"jīng jì","en":"economic; financial"},{"t":"w","s":"压力","py":"yā lì","en":"pressure; stress"},{"t":"p","s":"，"},{"t":"w","s":"积累","py":"jī lěi","en":"accumulate; build up"},{"t":"w","s":"工作经验","py":"gōng zuò jīng yàn","en":"work experience"}],{"blank":true},[{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"什么","py":"shén me","en":"what"}],"s":"什么"},{"toks":[{"t":"w","s":"什么的","py":"shén me de","en":"and so on; and such things"}],"s":"什么的"},{"toks":[{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"多","py":"duō","en":"many; much; how"}],"s":"很多"},{"toks":[{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"快","py":"kuài","en":"fast; soon"}],"s":"很快"}],"ans":"什么的","why":"“什么的” comes at the end of a list = and so on.","en":"Part-time work has many benefits for college students: you can earn some living expenses, ease your parents' financial pressure, gain work experience, and so on."},{"no":28,"parts":[[{"t":"w","s":"室友","py":"shì yǒu","en":"roommate"},{"t":"w","s":"们","py":"men","en":"(plural suffix for people)"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"到","py":"dào","en":"to; until"},{"t":"w","s":"周末","py":"zhōu mò","en":"weekend"},{"t":"w","s":"就","py":"jiù","en":"then; just"},{"t":"w","s":"又唱又跳","py":"yòu chàng yòu tiào","en":"sing and dance"},{"t":"p","s":"，"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"快","py":"kuài","en":"fast; soon"}],{"blank":true},[{"t":"w","s":"吵死","py":"chǎo sǐ","en":"noisy to death"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"把","py":"bǎ","en":"disposal particle (bǎ)"}],"s":"把"},{"toks":[{"t":"w","s":"叫","py":"jiào","en":"call; by"}],"s":"叫"},{"toks":[{"t":"w","s":"被","py":"bèi","en":"passive marker (bèi)"}],"s":"被"},{"toks":[{"t":"w","s":"让","py":"ràng","en":"let; make"}],"s":"让"}],"ans":"被","why":"“被……吵死” = be bothered to death by the noise; the object (noise) is omitted here.","en":"Her roommates sing and dance at weekends; she is almost annoyed to death by the noise."},{"no":29,"parts":[[{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"刚刚","py":"gāng gāng","en":"just now"},{"t":"w","s":"把","py":"bǎ","en":"disposal particle (bǎ)"},{"t":"w","s":"手机","py":"shǒu jī","en":"cell phone"},{"t":"w","s":"落","py":"là","en":"leave behind; drop"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"餐厅","py":"cān tīng","en":"restaurant; dining hall"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"但","py":"dàn","en":"but"},{"t":"w","s":"没有","py":"méi yǒu","en":"not have; there is not"}],{"blank":true},[{"t":"w","s":"拿走","py":"ná zǒu","en":"take away"},{"t":"p","s":"，"},{"t":"w","s":"校园","py":"xiào yuán","en":"campus"},{"t":"w","s":"里","py":"lǐ","en":"inside"},{"t":"w","s":"真的","py":"zhēn de","en":"really; true"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"安全","py":"ān quán","en":"safe"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"把","py":"bǎ","en":"disposal particle (bǎ)"}],"s":"把"},{"toks":[{"t":"w","s":"叫","py":"jiào","en":"call; by"}],"s":"叫"},{"toks":[{"t":"w","s":"被","py":"bèi","en":"passive marker (bèi)"}],"s":"被"},{"toks":[{"t":"w","s":"让","py":"ràng","en":"let; make"}],"s":"让"}],"ans":"被","why":"Passive without a clear agent: 没有被人拿走 = was not taken away by anyone.","en":"I just left my phone in the dining hall, but nobody took it away — the campus is really safe."},{"no":30,"parts":[[{"t":"w","s":"我们","py":"wǒ men","en":"we; us"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"能","py":"néng","en":"can; be able to"},{"t":"w","s":"总","py":"zǒng","en":"always; total"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"想","py":"xiǎng","en":"think; want"},{"t":"w","s":"着","py":"zhe / zháo","en":"aspect particle: ongoing state"},{"t":"p","s":"“"},{"t":"w","s":"养儿防老","py":"yǎng ér fáng lǎo","en":"raise children to support you in old age"},{"t":"p","s":"”，"},{"t":"w","s":"年轻人","py":"nián qīng rén","en":"young people"},{"t":"w","s":"工作","py":"gōng zuò","en":"job; work"},{"t":"w","s":"忙","py":"máng","en":"busy"},{"t":"p","s":"，"},{"t":"w","s":"哪","py":"nǎ","en":"which"},{"t":"w","s":"有","py":"yǒu","en":"to have; there is"},{"t":"w","s":"时间","py":"shí jiān","en":"time"}],{"blank":true},[{"t":"w","s":"老人","py":"lǎo rén","en":"the elderly"},{"t":"w","s":"呀","py":"ya","en":"(exclamation particle)"},{"t":"p","s":"？"},{"t":"w","s":"养老","py":"yǎng lǎo","en":"elderly care"},{"t":"w","s":"还是","py":"hái shì","en":"or; still"},{"t":"w","s":"要","py":"yào","en":"want; need; will"},{"t":"w","s":"靠自己","py":"kào zì jǐ","en":"rely on oneself"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"照顾","py":"zhào gù","en":"take care of"}],"s":"照顾"},{"toks":[{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"乎","py":"hū","en":"(particle)"}],"s":"在乎"},{"toks":[{"t":"w","s":"看","py":"kàn","en":"look; watch; see"},{"t":"w","s":"重","py":"zhòng","en":"heavy; again"}],"s":"看重"},{"toks":[{"t":"w","s":"准备","py":"zhǔn bèi","en":"prepare; get ready"}],"s":"准备"}],"ans":"照顾","why":"“照顾老人” = take care of elderly parents.","en":"We should not always count on “raising children to support us in old age”; young people are busy with work and have no time to look after elderly parents. Old-age care still depends on ourselves."},{"no":31,"parts":[[{"t":"w","s":"结婚","py":"jié hūn","en":"get married"},{"t":"w","s":"三","py":"sān","en":"three"},{"t":"w","s":"年","py":"nián","en":"year"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"他们","py":"tā men","en":"they; them"},{"t":"w","s":"从不","py":"cóng bù","en":"never"},{"t":"w","s":"吵架","py":"chǎo jià","en":"quarrel; argue"},{"t":"p","s":"，"},{"t":"w","s":"一直","py":"yì zhí","en":"always; all along"},{"t":"w","s":"很","py":"hěn","en":"very"}],{"blank":true},[{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"高兴","py":"gāo xìng","en":"happy"}],"s":"高兴"},{"toks":[{"t":"w","s":"开心","py":"kāi xīn","en":"happy"}],"s":"开心"},{"toks":[{"t":"w","s":"担心","py":"dān xīn","en":"worry"}],"s":"担心"},{"toks":[{"t":"w","s":"幸福","py":"xìng fú","en":"happy (marriage/life)"}],"s":"幸福"}],"ans":"幸福","why":"“幸福” is the usual word to describe a happy marriage/life.","en":"They have been married for three years and never quarrel; they are always happy."},{"no":32,"parts":[[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"昨天","py":"zuó tiān","en":"yesterday"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"晚","py":"wǎn","en":"late"}],{"blank":true},[{"t":"w","s":"回家","py":"huí jiā","en":"go home"},{"t":"p","s":"，"},{"t":"w","s":"也","py":"yě","en":"also; too"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"打","py":"dǎ","en":"hit; play"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"电话","py":"diàn huà","en":"phone call"},{"t":"p","s":"，"},{"t":"w","s":"难怪","py":"nán guài","en":"no wonder"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"妻子","py":"qī zi","en":"wife"},{"t":"w","s":"很担心","py":"hěn dān xīn","en":"very worried"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"都","py":"dōu","en":"all; both"}],"s":"都"},{"toks":[{"t":"w","s":"才","py":"cái","en":"only then; just"}],"s":"才"},{"toks":[{"t":"w","s":"就","py":"jiù","en":"then; just"}],"s":"就"},{"toks":[{"t":"w","s":"刚","py":"gāng","en":"just; only a moment ago"}],"s":"刚"}],"ans":"才","why":"“很晚才回家” = did not come home until very late.","en":"Yesterday he did not come home until very late and did not even call, so no wonder his wife was worried."},{"no":33,"parts":[[{"t":"w","s":"吃外卖","py":"chī wài mài","en":"eat takeout food"}],{"blank":true},[{"t":"w","s":"身体","py":"shēn tǐ","en":"body; health"},{"t":"w","s":"没有好处","py":"méi yǒu hǎo chù","en":"no benefit"},{"t":"p","s":"，"},{"t":"w","s":"自己","py":"zì jǐ","en":"oneself"},{"t":"w","s":"做饭","py":"zuò fàn","en":"cook"},{"t":"w","s":"才","py":"cái","en":"only then; just"},{"t":"w","s":"健康","py":"jiàn kāng","en":"healthy"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"对","py":"duì","en":"to; towards; correct"}],"s":"对"},{"toks":[{"t":"w","s":"跟","py":"gēn","en":"with; follow"}],"s":"跟"},{"toks":[{"t":"w","s":"和","py":"hé","en":"and; with"}],"s":"和"},{"toks":[{"t":"w","s":"给","py":"gěi","en":"give; to"}],"s":"给"}],"ans":"对","why":"“对……有/没有好处” = be good / not good for ….","en":"Takeout food is not good for your health; cooking by yourself is healthier."},{"no":34,"parts":[[{"t":"w","s":"室友","py":"shì yǒu","en":"roommate"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"小狗","py":"xiǎo gǒu","en":"puppy"},{"t":"w","s":"又","py":"yòu","en":"again"}],{"blank":true},[{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"鞋","py":"xié","en":"shoe"},{"t":"w","s":"叼走","py":"diāo zǒu","en":"carry away in the mouth"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"被","py":"bèi","en":"passive marker (bèi)"}],"s":"被"},{"toks":[{"t":"w","s":"把","py":"bǎ","en":"disposal particle (bǎ)"}],"s":"把"},{"toks":[{"t":"w","s":"拿","py":"ná","en":"take; hold"}],"s":"拿"},{"toks":[{"t":"w","s":"给","py":"gěi","en":"give; to"}],"s":"给"}],"ans":"把","why":"“把” disposal: the dog carried my shoe away.","en":"My roommate's puppy carried my shoe away again."},{"no":35,"parts":[[{"t":"w","s":"现在","py":"xiàn zài","en":"now"},{"t":"w","s":"谁","py":"shuí","en":"who"},{"t":"w","s":"出门","py":"chū mén","en":"go out; leave home"},{"t":"w","s":"还","py":"hái","en":"still; also"},{"t":"w","s":"带","py":"dài","en":"carry; bring"},{"t":"w","s":"现金","py":"xiàn jīn","en":"cash"},{"t":"w","s":"呀","py":"ya","en":"(exclamation particle)"},{"t":"p","s":"？"},{"t":"w","s":"扫码支付","py":"sǎo mǎ zhī fù","en":"scan code to pay"}],{"blank":true},[{"t":"w","s":"方便","py":"fāng biàn","en":"convenient"},{"t":"w","s":"啊","py":"a","en":"(exclamation particle)"},{"t":"p","s":"！"}]],"opts":[{"toks":[{"t":"w","s":"非","py":"fēi","en":"not; have to"}],"s":"非"},{"toks":[{"t":"w","s":"还","py":"hái","en":"still; also"}],"s":"还"},{"toks":[{"t":"w","s":"多","py":"duō","en":"many; much; how"}],"s":"多"},{"toks":[{"t":"w","s":"太","py":"tài","en":"too"}],"s":"太"}],"ans":"多","why":"“多+形容词+啊” = how … ! (exclamation).","en":"Who carries cash when going out these days? Scanning a code to pay is so convenient!"},{"no":36,"parts":[[{"t":"w","s":"如果","py":"rú guǒ","en":"if"},{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"晚上","py":"wǎn shàng","en":"evening; at night"},{"t":"w","s":"经","py":"jīng","en":"pass through; experience"},{"t":"w","s":"常","py":"cháng","en":"often"},{"t":"w","s":"睡","py":"shuì","en":"sleep"},{"t":"w","s":"不","py":"bù","en":"not"}],{"blank":true},[{"t":"p","s":"，"},{"t":"w","s":"可以","py":"kě yǐ","en":"can; may"},{"t":"w","s":"试着","py":"shì zhe","en":"try to"},{"t":"w","s":"听听","py":"tīng tīng","en":"listen (for a while)"},{"t":"w","s":"音乐","py":"yīn yuè","en":"music"},{"t":"p","s":"，"},{"t":"w","s":"放松","py":"fàng sōng","en":"relax"},{"t":"w","s":"一下","py":"yī xià","en":"a little; once"},{"t":"p","s":"。"}]],"opts":[{"toks":[{"t":"w","s":"下","py":"xià","en":"down; under"}],"s":"下"},{"toks":[{"t":"w","s":"着","py":"zhe / zháo","en":"aspect particle: ongoing state"}],"s":"着"},{"toks":[{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"}],"s":"的"},{"toks":[{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"}],"s":"得"}],"ans":"着","why":"“睡不着” = cannot fall asleep (着 marks the result state).","en":"If you often cannot fall asleep at night, you can try listening to music to relax."}],"p2":{"dialogue":[{"who":"高文中","toks":[{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"看","py":"kàn","en":"look; watch; see"},{"t":"p","s":"，"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"肚子越来越大了","py":"dǔ zi yuè lái yuè dà le","en":"belly is getting bigger"},{"t":"p","s":"。"}],"en":"Look, my belly is getting bigger and bigger."},{"who":"王朋","toks":[{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"平常","py":"píng cháng","en":"usually"},{"t":"w","s":"吃得那么多","py":"chī dé nà me duō","en":"eat so much"},{"t":"p","s":"，"},{"t":"w","s":"又","py":"yòu","en":"again"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"p","s":"，"},{"t":"w","s":"当然","py":"dāng rán","en":"of course"},{"t":"w","s":"越来越胖","py":"yuè lái yuè pàng","en":"getting fatter and fatter"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"。"}],"en":"You usually eat so much and never exercise, of course you are getting fatter and fatter."},{"who":"高文中","toks":[{"t":"w","s":"那","py":"nà","en":"that"},{"t":"w","s":"怎么办呢","py":"zěn me bàn ne","en":"what should I do"},{"t":"p","s":"？"}],"en":"Then what should I do?"},{"who":"王朋","toks":[{"t":"w","s":"如果","py":"rú guǒ","en":"if"},{"t":"w","s":"怕胖","py":"pà pàng","en":"afraid of getting fat"},{"t":"p","s":"，"},{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"一个星期","py":"yí gè xīng qī","en":"one week"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"w","s":"两三次","py":"liǎng sān cì","en":"two or three times"},{"t":"p","s":"，"},{"t":"w","s":"每次","py":"měi cì","en":"each time"},{"t":"w","s":"半个小时","py":"bàn gè xiǎo shí","en":"half an hour"},{"t":"p","s":"，"},{"t":"w","s":"肚子","py":"dǔ zi","en":"belly; stomach"},{"t":"w","s":"就会","py":"jiù huì","en":"will then"},{"t":"w","s":"小","py":"xiǎo","en":"small; little"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"。"}],"en":"If you are afraid of getting fat, exercise two or three times a week, half an hour each time, and your belly will get smaller."},{"who":"高文中","toks":[{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"两年","py":"liǎng nián","en":"two years"},{"t":"w","s":"没","py":"méi","en":"not have"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"做什么运动","py":"zuò shén me yùn dòng","en":"what sport to do"},{"t":"w","s":"呢","py":"ne","en":"(question particle)"},{"t":"p","s":"？"}],"en":"I have not exercised for two years. What sport should I do?"},{"who":"王朋","toks":[{"t":"w","s":"最简单","py":"zuì jiǎn dān","en":"the simplest"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"跑步","py":"pǎo bù","en":"running; jogging"},{"t":"p","s":"。"}],"en":"The simplest sport is running."},{"who":"高文中","toks":[{"t":"w","s":"冬天","py":"dōng tiān","en":"winter"},{"t":"w","s":"那么","py":"nà me","en":"so; that"},{"t":"w","s":"冷","py":"lěng","en":"cold"},{"t":"p","s":"，"},{"t":"w","s":"夏天","py":"xià tiān","en":"summer"},{"t":"w","s":"那么","py":"nà me","en":"so; that"},{"t":"w","s":"热","py":"rè","en":"hot"},{"t":"p","s":"，"},{"t":"w","s":"跑步","py":"pǎo bù","en":"running; jogging"},{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"难受","py":"nán shòu","en":"uncomfortable"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"。"}],"en":"It is so cold in winter and so hot in summer; running is too uncomfortable."},{"who":"王朋","toks":[{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"打网球","py":"dǎ wǎng qiú","en":"play tennis"},{"t":"w","s":"吧","py":"ba","en":"(suggestion particle)"},{"t":"p","s":"。"}],"en":"Why not play tennis?"},{"who":"高文中","toks":[{"t":"w","s":"打网球","py":"dǎ wǎng qiú","en":"play tennis"},{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"},{"t":"w","s":"买","py":"mǎi","en":"buy"},{"t":"w","s":"网球拍","py":"wǎng qiú pāi","en":"tennis racket"},{"t":"p","s":"、"},{"t":"w","s":"网球鞋","py":"wǎng qiú xié","en":"tennis shoes"},{"t":"p","s":"，"},{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"知道","py":"zhī dào","en":"know"},{"t":"p","s":"，"},{"t":"w","s":"网球拍","py":"wǎng qiú pāi","en":"tennis racket"},{"t":"p","s":"、"},{"t":"w","s":"网球鞋","py":"wǎng qiú xié","en":"tennis shoes"},{"t":"w","s":"贵极了","py":"guì jí le","en":"extremely expensive"},{"t":"p","s":"！"}],"en":"To play tennis I have to buy a racket and tennis shoes — you know, they are extremely expensive!"},{"who":"王朋","toks":[{"t":"w","s":"找几个人","py":"zhǎo jǐ gè rén","en":"find some people"},{"t":"w","s":"打篮球","py":"dǎ lán qiú","en":"play basketball"},{"t":"w","s":"吧","py":"ba","en":"(suggestion particle)"},{"t":"p","s":"。"},{"t":"w","s":"买","py":"mǎi","en":"buy"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"篮球","py":"lán qiú","en":"basketball"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"便宜","py":"pián yi","en":"cheap"},{"t":"p","s":"。"}],"en":"Find a few people and play basketball. A basketball is very cheap."},{"who":"高文中","toks":[{"t":"w","s":"那","py":"nà","en":"that"},{"t":"w","s":"每次","py":"měi cì","en":"each time"},{"t":"w","s":"都","py":"dōu","en":"all; both"},{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"},{"t":"w","s":"打电话","py":"dǎ diàn huà","en":"make a phone call"},{"t":"w","s":"约人","py":"yuē rén","en":"invite people"},{"t":"p","s":"，"},{"t":"w","s":"麻烦死了","py":"má fán sǐ le","en":"so troublesome"},{"t":"p","s":"。"}],"en":"But every time I have to call people to arrange it; it is so troublesome."},{"who":"王朋","toks":[{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"游泳","py":"yóu yǒng","en":"swim"},{"t":"w","s":"吧","py":"ba","en":"(suggestion particle)"},{"t":"p","s":"。"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"用","py":"yòng","en":"use"},{"t":"w","s":"找人","py":"zhǎo rén","en":"look for people"},{"t":"p","s":"，"},{"t":"w","s":"也","py":"yě","en":"also; too"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"用","py":"yòng","en":"use"},{"t":"w","s":"花很多钱","py":"huā hěn duō qián","en":"spend a lot of money"},{"t":"p","s":"，"},{"t":"w","s":"什么时候","py":"shén me shí hòu","en":"any time; whenever"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"都","py":"dōu","en":"all; both"},{"t":"w","s":"可以","py":"kě yǐ","en":"can; may"},{"t":"p","s":"。"}],"en":"Go swimming. You need not find anyone or spend much money, and you can go any time."},{"who":"高文中","toks":[{"t":"w","s":"游泳","py":"yóu yǒng","en":"swim"},{"t":"p","s":"？"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"怕水","py":"pà shuǐ","en":"afraid of water"},{"t":"p","s":"，"},{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"危险","py":"wēi xiǎn","en":"dangerous"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"淹死","py":"yān sǐ","en":"drown"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"怎么办","py":"zěn me bàn","en":"what to do"},{"t":"p","s":"？"}],"en":"Swimming? I am afraid of water; it is too dangerous — what if I drown?"},{"who":"王朋","toks":[{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"也","py":"yě","en":"also; too"},{"t":"w","s":"没办法","py":"méi bàn fǎ","en":"no way; nothing I can do"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"。"},{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"愿意","py":"yuàn yì","en":"be willing"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"p","s":"，"},{"t":"w","s":"那","py":"nà","en":"that"},{"t":"w","s":"就","py":"jiù","en":"then; just"},{"t":"w","s":"胖下去","py":"pàng xià qù","en":"keep getting fatter"},{"t":"w","s":"吧","py":"ba","en":"(suggestion particle)"},{"t":"p","s":"。"}],"en":"Then I can do nothing. If you are not willing to exercise, just keep getting fatter."}],"qs":[{"no":1,"q":[{"t":"w","s":"高文中","py":"gāo wén zhōng","en":"Gao Wenzhong (a person's name)"},{"t":"w","s":"为什么","py":"wèi shén me","en":"why"},{"t":"w","s":"越来越胖","py":"yuè lái yuè pàng","en":"getting fatter and fatter"},{"t":"p","s":"？"}],"en":"Because he usually eats too much and does not exercise.","ref":[{"t":"w","s":"因为","py":"yīn wèi","en":"because"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"平常","py":"píng cháng","en":"usually"},{"t":"w","s":"吃","py":"chī","en":"eat"},{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"},{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"p","s":"，"},{"t":"w","s":"又","py":"yòu","en":"again"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"p","s":"。"}],"score":3},{"no":2,"q":[{"t":"w","s":"王朋","py":"wáng péng","en":"Wang Peng (a person's name)"},{"t":"w","s":"建议","py":"jiàn yì","en":"suggest; advice"},{"t":"w","s":"高文中","py":"gāo wén zhōng","en":"Gao Wenzhong (a person's name)"},{"t":"w","s":"一个星期","py":"yí gè xīng qī","en":"one week"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"w","s":"几","py":"jǐ","en":"several; how many"},{"t":"w","s":"次","py":"cì","en":"time (occurrence)"},{"t":"p","s":"？"},{"t":"w","s":"每次","py":"měi cì","en":"each time"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"长","py":"zhǎng","en":"long; grow"},{"t":"w","s":"时间","py":"shí jiān","en":"time"},{"t":"p","s":"？"}],"en":"He suggests exercising two or three times a week, half an hour each time.","ref":[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"建议","py":"jiàn yì","en":"suggest; advice"},{"t":"w","s":"一个星期","py":"yí gè xīng qī","en":"one week"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"w","s":"两三次","py":"liǎng sān cì","en":"two or three times"},{"t":"p","s":"，"},{"t":"w","s":"每次","py":"měi cì","en":"each time"},{"t":"w","s":"半个小时","py":"bàn gè xiǎo shí","en":"half an hour"},{"t":"p","s":"。"}],"score":3},{"no":3,"q":[{"t":"w","s":"高文中","py":"gāo wén zhōng","en":"Gao Wenzhong (a person's name)"},{"t":"w","s":"为什么","py":"wèi shén me","en":"why"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"想","py":"xiǎng","en":"think; want"},{"t":"w","s":"打网球","py":"dǎ wǎng qiú","en":"play tennis"},{"t":"p","s":"？"}],"en":"Because playing tennis means buying a racket and tennis shoes, which he thinks are too expensive.","ref":[{"t":"w","s":"因为","py":"yīn wèi","en":"because"},{"t":"w","s":"打网球","py":"dǎ wǎng qiú","en":"play tennis"},{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"},{"t":"w","s":"买","py":"mǎi","en":"buy"},{"t":"w","s":"网球拍","py":"wǎng qiú pāi","en":"tennis racket"},{"t":"p","s":"、"},{"t":"w","s":"网球鞋","py":"wǎng qiú xié","en":"tennis shoes"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"觉得","py":"jué de","en":"feel; think"},{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"贵","py":"guì","en":"expensive"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"。"}],"score":3},{"no":4,"q":[{"t":"w","s":"高文中","py":"gāo wén zhōng","en":"Gao Wenzhong (a person's name)"},{"t":"w","s":"为什么","py":"wèi shén me","en":"why"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"游泳","py":"yóu yǒng","en":"swim"},{"t":"p","s":"？"}],"en":"Because he is afraid of water and thinks swimming is too dangerous.","ref":[{"t":"w","s":"因为","py":"yīn wèi","en":"because"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"怕水","py":"pà shuǐ","en":"afraid of water"},{"t":"p","s":"，"},{"t":"w","s":"觉得","py":"jué de","en":"feel; think"},{"t":"w","s":"游泳","py":"yóu yǒng","en":"swim"},{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"危险","py":"wēi xiǎn","en":"dangerous"},{"t":"p","s":"。"}],"score":3}],"write":{"prompt":[{"t":"w","s":"请","py":"qǐng","en":"please; invite"},{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"帮","py":"bāng","en":"help"},{"t":"w","s":"高文中","py":"gāo wén zhōng","en":"Gao Wenzhong (a person's name)"},{"t":"w","s":"给","py":"gěi","en":"give; to"},{"t":"w","s":"王朋","py":"wáng péng","en":"Wang Peng (a person's name)"},{"t":"w","s":"写","py":"xiě","en":"write"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"条","py":"tiáo","en":"(measure word for long things)"},{"t":"w","s":"微信","py":"wēi xìn","en":"WeChat"},{"t":"p","s":"，"},{"t":"w","s":"告诉","py":"gào sù","en":"tell"},{"t":"w","s":"王朋","py":"wáng péng","en":"Wang Peng (a person's name)"},{"t":"w","s":"自己","py":"zì jǐ","en":"oneself"},{"t":"w","s":"决定","py":"jué dìng","en":"decide"},{"t":"w","s":"做什么运动","py":"zuò shén me yùn dòng","en":"what sport to do"},{"t":"p","s":"、"},{"t":"w","s":"每","py":"měi","en":"every; each"},{"t":"w","s":"周","py":"zhōu","en":"week"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"w","s":"几","py":"jǐ","en":"several; how many"},{"t":"w","s":"次","py":"cì","en":"time (occurrence)"},{"t":"w","s":"以及","py":"yǐ jí","en":"and; as well as"},{"t":"w","s":"请","py":"qǐng","en":"please; invite"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"以后","py":"yǐ hòu","en":"after; from now on"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"起","py":"qǐ","en":"rise; get up"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"p","s":"。"}],"en":"Write a WeChat message (about 40 Chinese characters) for Gao Wenzhong to Wang Peng: tell him which sport you have decided to do, how many times a week, and ask him to exercise together from now on.","ref":[{"t":"w","s":"王朋","py":"wáng péng","en":"Wang Peng (a person's name)"},{"t":"p","s":"，"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"想好","py":"xiǎng hǎo","en":"think it over"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"决定","py":"jué dìng","en":"decide"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"打篮球","py":"dǎ lán qiú","en":"play basketball"},{"t":"p","s":"，"},{"t":"w","s":"一个星期","py":"yí gè xīng qī","en":"one week"},{"t":"w","s":"打","py":"dǎ","en":"hit; play"},{"t":"w","s":"两三次","py":"liǎng sān cì","en":"two or three times"},{"t":"p","s":"，"},{"t":"w","s":"每次","py":"měi cì","en":"each time"},{"t":"w","s":"半个小时","py":"bàn gè xiǎo shí","en":"half an hour"},{"t":"p","s":"。"},{"t":"w","s":"你","py":"nǐ","en":"you"},{"t":"w","s":"以后","py":"yǐ hòu","en":"after; from now on"},{"t":"w","s":"也","py":"yě","en":"also; too"},{"t":"w","s":"跟","py":"gēn","en":"with; follow"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"起","py":"qǐ","en":"rise; get up"},{"t":"w","s":"打","py":"dǎ","en":"hit; play"},{"t":"w","s":"吧","py":"ba","en":"(suggestion particle)"},{"t":"p","s":"，"},{"t":"w","s":"我们","py":"wǒ men","en":"we; us"},{"t":"w","s":"可以","py":"kě yǐ","en":"can; may"},{"t":"w","s":"互相","py":"hù xiāng","en":"each other"},{"t":"w","s":"监督","py":"jiān dū","en":"supervise; check on"},{"t":"p","s":"！"}],"note":"答案不唯一。写清三件事即可：①做什么运动 ②每周几次 ③请他以后一起运动。注意用“以后”“每个星期”“一起”等词。","note_en":"There is no single right answer. Include three things: (1) which sport, (2) how many times a week, (3) invite him to join you. About 40 characters.","score":4}},"p3":{"passage":[{"toks":[{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"喜欢","py":"xǐ huān","en":"like"},{"t":"w","s":"自助游","py":"zì zhù yóu","en":"independent travel (not a tour group)"},{"t":"p","s":"，"},{"t":"w","s":"这","py":"zhè","en":"this"},{"t":"w","s":"次","py":"cì","en":"time (occurrence)"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"一个人","py":"yí gè rén","en":"alone; by oneself"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"中国","py":"zhōng guó","en":"China"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"桂林","py":"guì lín","en":"Guilin (city in Guangxi)"},{"t":"w","s":"旅行","py":"lǚ xíng","en":"travel"},{"t":"p","s":"，"},{"t":"w","s":"玩","py":"wán","en":"play; have fun"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"星期","py":"xīng qī","en":"week"},{"t":"p","s":"。"},{"t":"w","s":"朋友","py":"péng yǒu","en":"friend"},{"t":"w","s":"田芳","py":"tián fāng","en":"Tian Fang (a person's name)"},{"t":"w","s":"问","py":"wèn","en":"ask"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"为什么","py":"wèi shén me","en":"why"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"跟","py":"gēn","en":"with; follow"},{"t":"w","s":"旅行团","py":"lǚ xíng tuán","en":"tour group"},{"t":"p","s":"，"},{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"说","py":"shuō","en":"speak; say"},{"t":"p","s":"，"},{"t":"w","s":"跟团游","py":"gēn tuán yóu","en":"package tour with a group"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"够","py":"gòu","en":"enough"},{"t":"w","s":"自由","py":"zì yóu","en":"free; freedom"},{"t":"p","s":"，"},{"t":"w","s":"时间","py":"shí jiān","en":"time"},{"t":"w","s":"安排","py":"ān pái","en":"arrange"},{"t":"w","s":"得","py":"de / děi","en":"must (děi); particle after verb"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"紧","py":"jǐn","en":"tight; pressed"},{"t":"p","s":"，"},{"t":"w","s":"像","py":"xiàng","en":"like; seem"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"赶火车","py":"gǎn huǒ chē","en":"rush for a train"},{"t":"p","s":"，"},{"t":"w","s":"玩不好","py":"wán bù hǎo","en":"cannot enjoy"},{"t":"p","s":"。"},{"t":"w","s":"自助游","py":"zì zhù yóu","en":"independent travel (not a tour group)"},{"t":"w","s":"虽然","py":"suī rán","en":"although"},{"t":"w","s":"麻烦一点","py":"má fán yì diǎn","en":"a bit more troublesome"},{"t":"p","s":"，"},{"t":"w","s":"但是","py":"dàn shì","en":"but; however"},{"t":"w","s":"想去哪儿就去哪儿","py":"xiǎng qù nǎr jiù qù nǎr","en":"go wherever you want"},{"t":"p","s":"，"},{"t":"w","s":"想玩多久就玩多久","py":"xiǎng wán duō jiǔ jiù wán duō jiǔ","en":"stay as long as you want"},{"t":"p","s":"，"},{"t":"w","s":"吃、住、行、游","py":"chī 、 zhù 、 xíng 、 yóu","en":"food, lodging, transport, sightseeing"},{"t":"w","s":"都","py":"dōu","en":"all; both"},{"t":"w","s":"可以","py":"kě yǐ","en":"can; may"},{"t":"w","s":"自己","py":"zì jǐ","en":"oneself"},{"t":"w","s":"决定","py":"jué dìng","en":"decide"},{"t":"p","s":"。"},{"t":"w","s":"虽然","py":"suī rán","en":"although"},{"t":"w","s":"没有","py":"méi yǒu","en":"not have; there is not"},{"t":"w","s":"跟团游","py":"gēn tuán yóu","en":"package tour with a group"},{"t":"w","s":"省心","py":"shěng xīn","en":"worry-free; easy"},{"t":"p","s":"，"},{"t":"w","s":"但是","py":"dàn shì","en":"but; however"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"值得","py":"zhí de","en":"worthwhile"},{"t":"p","s":"。"}],"en":"David loves independent travel. This time he went to Guilin in China alone and stayed for more than a week. His friend Tian Fang asked him why he did not join a tour group. David said a group tour is not free enough: the schedule is very tight, like rushing for a train, and you cannot enjoy it. Independent travel is a bit more troublesome, but you can go wherever you want and stay as long as you want; food, lodging, transport and sightseeing are all up to you. It is not as worry-free as a group tour, but it is well worth it."},{"toks":[{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"先","py":"xiān","en":"first"},{"t":"w","s":"坐飞机","py":"zuò fēi jī","en":"take a plane"},{"t":"w","s":"到","py":"dào","en":"to; until"},{"t":"w","s":"桂林","py":"guì lín","en":"Guilin (city in Guangxi)"},{"t":"p","s":"，"},{"t":"w","s":"再","py":"zài","en":"again"},{"t":"w","s":"坐","py":"zuò","en":"sit; hold (capacity)"},{"t":"w","s":"高铁","py":"gāo tiě","en":"high-speed train"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"阳朔","py":"yáng shuò","en":"Yangshuo (town in Guangxi)"},{"t":"p","s":"。"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"些","py":"xiē","en":"some"},{"t":"w","s":"小","py":"xiǎo","en":"small; little"},{"t":"w","s":"地方","py":"dì fāng","en":"place"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"会","py":"huì","en":"can; know how to"},{"t":"w","s":"坐","py":"zuò","en":"sit; hold (capacity)"},{"t":"w","s":"大巴","py":"dà bā","en":"coach; long-distance bus"},{"t":"w","s":"出行","py":"chū xíng","en":"travel; get around"},{"t":"p","s":"。"},{"t":"w","s":"桂林","py":"guì lín","en":"Guilin (city in Guangxi)"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"风景","py":"fēng jǐng","en":"scenery"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"美","py":"měi","en":"beautiful"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"阳朔","py":"yáng shuò","en":"Yangshuo (town in Guangxi)"},{"t":"w","s":"租","py":"zū","en":"rent"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"一辆","py":"yī liàng","en":"one (vehicle)"},{"t":"w","s":"自行车","py":"zì xíng chē","en":"bicycle"},{"t":"p","s":"，"},{"t":"w","s":"慢慢","py":"màn màn","en":"slowly"},{"t":"w","s":"骑车","py":"qí chē","en":"ride a bike"},{"t":"w","s":"看山看水","py":"kàn shān kàn shuǐ","en":"enjoy the mountains and rivers"},{"t":"p","s":"，"},{"t":"w","s":"觉得","py":"jué de","en":"feel; think"},{"t":"w","s":"特别","py":"tè bié","en":"especially; special"},{"t":"w","s":"有意思","py":"yǒu yì si","en":"interesting"},{"t":"p","s":"。"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"没有","py":"méi yǒu","en":"not have; there is not"},{"t":"w","s":"住","py":"zhù","en":"live; stay"},{"t":"w","s":"大","py":"dà","en":"big; large"},{"t":"w","s":"酒店","py":"jiǔ diàn","en":"hotel"},{"t":"p","s":"，"},{"t":"w","s":"而是","py":"ér shì","en":"but rather"},{"t":"w","s":"提前","py":"tí qián","en":"in advance"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"网上","py":"wǎng shàng","en":"online"},{"t":"w","s":"找","py":"zhǎo","en":"look for"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"便宜","py":"pián yi","en":"cheap"},{"t":"w","s":"又","py":"yòu","en":"again"},{"t":"w","s":"舒服","py":"shū fú","en":"comfortable"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"民宿","py":"mín sù","en":"homestay; guesthouse"},{"t":"p","s":"。"},{"t":"w","s":"民宿","py":"mín sù","en":"homestay; guesthouse"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"老板","py":"lǎo bǎn","en":"owner; boss"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"热情","py":"rè qíng","en":"warm; enthusiastic"},{"t":"p","s":"，"},{"t":"w","s":"可以","py":"kě yǐ","en":"can; may"},{"t":"w","s":"告诉","py":"gào sù","en":"tell"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"当地","py":"dāng dì","en":"local"},{"t":"w","s":"好吃","py":"hǎo chī","en":"delicious"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"饭馆","py":"fàn guǎn","en":"restaurant"},{"t":"p","s":"。"}],"en":"David first flew to Guilin, then took the high-speed train to Yangshuo. In some small places he travelled by coach. The scenery in Guilin is very beautiful; in Yangshuo he rented a bicycle and rode slowly to enjoy the mountains and rivers, which he found very interesting. He did not stay in a big hotel but found a cheap and comfortable homestay online in advance. The owner was very warm and could tell him the local restaurants."},{"toks":[{"t":"w","s":"田芳","py":"tián fāng","en":"Tian Fang (a person's name)"},{"t":"w","s":"担心","py":"dān xīn","en":"worry"},{"t":"w","s":"自助游","py":"zì zhù yóu","en":"independent travel (not a tour group)"},{"t":"w","s":"花钱多","py":"huā qián duō","en":"spend a lot"},{"t":"p","s":"，"},{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"说","py":"shuō","en":"speak; say"},{"t":"p","s":"，"},{"t":"w","s":"只要","py":"zhǐ yào","en":"as long as"},{"t":"w","s":"好好计划","py":"hǎo hǎo jì huà","en":"plan well"},{"t":"p","s":"，"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"网上","py":"wǎng shàng","en":"online"},{"t":"w","s":"找","py":"zhǎo","en":"look for"},{"t":"w","s":"合适","py":"hé shì","en":"suitable"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"民宿","py":"mín sù","en":"homestay; guesthouse"},{"t":"w","s":"和","py":"hé","en":"and; with"},{"t":"w","s":"餐馆","py":"cān guǎn","en":"restaurant"},{"t":"p","s":"，"},{"t":"w","s":"自助游","py":"zì zhù yóu","en":"independent travel (not a tour group)"},{"t":"w","s":"也","py":"yě","en":"also; too"},{"t":"w","s":"可以","py":"kě yǐ","en":"can; may"},{"t":"w","s":"省钱","py":"shěng qián","en":"save money"},{"t":"p","s":"。"},{"t":"w","s":"当然","py":"dāng rán","en":"of course"},{"t":"p","s":"，"},{"t":"w","s":"一个人","py":"yí gè rén","en":"alone; by oneself"},{"t":"w","s":"出门","py":"chū mén","en":"go out; leave home"},{"t":"p","s":"，"},{"t":"w","s":"安全","py":"ān quán","en":"safe"},{"t":"w","s":"最重要","py":"zuì zhòng yào","en":"the most important"},{"t":"p","s":"，"},{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"一直","py":"yì zhí","en":"always; all along"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"小心","py":"xiǎo xīn","en":"careful"},{"t":"p","s":"。"}],"en":"Tian Fang worried that independent travel costs a lot. David said that as long as you plan well and find suitable homestays and restaurants online, independent travel can also save money. Of course, travelling alone, safety is the most important thing, and David was always careful."},{"toks":[{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"觉得","py":"jué de","en":"feel; think"},{"t":"p","s":"，"},{"t":"w","s":"自助游","py":"zì zhù yóu","en":"independent travel (not a tour group)"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"快乐","py":"kuài lè","en":"happiness"},{"t":"p","s":"，"},{"t":"w","s":"就是","py":"jiù shì","en":"just; precisely"},{"t":"w","s":"自由自在","py":"zì yóu zì zài","en":"free and easy"},{"t":"w","s":"地","py":"de","en":"adverbial particle (de)"},{"t":"w","s":"感受","py":"gǎn shòu","en":"feel; experience"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"地方","py":"dì fāng","en":"place"},{"t":"p","s":"。"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"慢慢","py":"màn màn","en":"slowly"},{"t":"w","s":"欣赏","py":"xīn shǎng","en":"appreciate; enjoy"},{"t":"w","s":"桂林","py":"guì lín","en":"Guilin (city in Guangxi)"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"山水","py":"shān shuǐ","en":"mountains and rivers; landscape"},{"t":"p","s":"，"},{"t":"w","s":"体验","py":"tǐ yàn","en":"experience"},{"t":"w","s":"当地","py":"dāng dì","en":"local"},{"t":"w","s":"人","py":"rén","en":"person; people"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"生活","py":"shēng huó","en":"life"},{"t":"p","s":"。"},{"t":"w","s":"这","py":"zhè","en":"this"},{"t":"w","s":"次","py":"cì","en":"time (occurrence)"},{"t":"w","s":"桂林","py":"guì lín","en":"Guilin (city in Guangxi)"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"旅行","py":"lǚ xíng","en":"travel"},{"t":"p","s":"，"},{"t":"w","s":"让","py":"ràng","en":"let; make"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"难忘","py":"nán wàng","en":"unforgettable"},{"t":"p","s":"。"}],"en":"David thinks the happiness of independent travel is freely experiencing a place. He slowly enjoyed the landscape of Guilin and experienced the local people's life. This trip to Guilin was unforgettable for him."}],"title":{"prompt":[{"t":"w","s":"请","py":"qǐng","en":"please; invite"},{"t":"w","s":"给","py":"gěi","en":"give; to"},{"t":"w","s":"短","py":"duǎn","en":"short"},{"t":"w","s":"文","py":"wén","en":"writing; language"},{"t":"w","s":"起","py":"qǐ","en":"rise; get up"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"题目","py":"tí mù","en":"title; topic"},{"t":"p","s":"（"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"超","py":"chāo","en":"exceed; super"},{"t":"w","s":"过","py":"guò","en":"ever; past experience"},{"t":"p","s":" 8 "},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"汉","py":"hàn","en":"Chinese (Han)"},{"t":"w","s":"字","py":"zì","en":"character; word"},{"t":"p","s":"）。"}],"en":"Give the passage a title within 8 Chinese characters.","ref":[{"t":"w","s":"难忘","py":"nán wàng","en":"unforgettable"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"桂林","py":"guì lín","en":"Guilin (city in Guangxi)"},{"t":"w","s":"自助游","py":"zì zhù yóu","en":"independent travel (not a tour group)"}],"note":"参考答案：难忘的桂林自助游（8 字）。其他可行的答案：一个人的桂林旅行、大卫的自助游等；只要不超过 8 个汉字、能概括全文即可。","note_en":"Reference: 难忘的桂林自助游. Any title within 8 characters that sums up the passage is acceptable.","score":4},"mc":[{"no":1,"q":[{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"这","py":"zhè","en":"this"},{"t":"w","s":"次","py":"cì","en":"time (occurrence)"},{"t":"w","s":"先","py":"xiān","en":"first"},{"t":"w","s":"坐飞机","py":"zuò fēi jī","en":"take a plane"},{"t":"w","s":"到","py":"dào","en":"to; until"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"哪","py":"nǎ","en":"which"},{"t":"w","s":"里","py":"lǐ","en":"inside"},{"t":"p","s":"？"}],"opts":[{"toks":[{"t":"w","s":"阳朔","py":"yáng shuò","en":"Yangshuo (town in Guangxi)"}],"s":"阳朔"},{"toks":[{"t":"w","s":"桂林","py":"guì lín","en":"Guilin (city in Guangxi)"}],"s":"桂林"},{"toks":[{"t":"w","s":"昆","py":"kūn","en":"Kun (place name)"},{"t":"w","s":"明","py":"míng","en":"bright; Ming"}],"s":"昆明"},{"toks":[{"t":"w","s":"大理","py":"dà lǐ","en":"Dali (city in Yunnan)"}],"s":"大理"}],"ans":1,"why":"The passage says 先坐飞机到桂林，再坐高铁去阳朔 — he flew to Guilin first.","en":"Where did David fly to first this time? A. Yangshuo  B. Guilin  C. Kunming  D. Dali","score":3},{"no":2,"q":[{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"为什么","py":"wèi shén me","en":"why"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"喜欢","py":"xǐ huān","en":"like"},{"t":"w","s":"跟","py":"gēn","en":"with; follow"},{"t":"w","s":"旅行团","py":"lǚ xíng tuán","en":"tour group"},{"t":"p","s":"？"}],"opts":[{"toks":[{"t":"w","s":"旅行团","py":"lǚ xíng tuán","en":"tour group"},{"t":"w","s":"太","py":"tài","en":"too"},{"t":"w","s":"贵","py":"guì","en":"expensive"}],"s":"旅行团太贵"},{"toks":[{"t":"w","s":"旅行团","py":"lǚ xíng tuán","en":"tour group"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"自由","py":"zì yóu","en":"free; freedom"},{"t":"p","s":"，"},{"t":"w","s":"时间","py":"shí jiān","en":"time"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"紧","py":"jǐn","en":"tight; pressed"}],"s":"旅行团不自由，时间很紧"},{"toks":[{"t":"w","s":"旅行团","py":"lǚ xíng tuán","en":"tour group"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"能","py":"néng","en":"can; be able to"},{"t":"w","s":"坐飞机","py":"zuò fēi jī","en":"take a plane"}],"s":"旅行团不能坐飞机"},{"toks":[{"t":"w","s":"旅行团","py":"lǚ xíng tuán","en":"tour group"},{"t":"w","s":"没有","py":"méi yǒu","en":"not have; there is not"},{"t":"w","s":"民宿","py":"mín sù","en":"homestay; guesthouse"}],"s":"旅行团没有民宿"}],"ans":1,"why":"跟团游不够自由，时间安排得很紧 — group tours are not free enough and the schedule is tight.","en":"Why does David dislike joining a tour group? A. It is too expensive  B. It is not free and the schedule is tight  C. You cannot fly  D. There is no homestay","score":3},{"no":3,"q":[{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"怎么","py":"zěn me","en":"how"},{"t":"w","s":"从","py":"cóng","en":"from"},{"t":"w","s":"桂林","py":"guì lín","en":"Guilin (city in Guangxi)"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"阳朔","py":"yáng shuò","en":"Yangshuo (town in Guangxi)"},{"t":"p","s":"？"}],"opts":[{"toks":[{"t":"w","s":"坐飞机","py":"zuò fēi jī","en":"take a plane"}],"s":"坐飞机"},{"toks":[{"t":"w","s":"坐","py":"zuò","en":"sit; hold (capacity)"},{"t":"w","s":"高铁","py":"gāo tiě","en":"high-speed train"}],"s":"坐高铁"},{"toks":[{"t":"w","s":"坐","py":"zuò","en":"sit; hold (capacity)"},{"t":"w","s":"大巴","py":"dà bā","en":"coach; long-distance bus"}],"s":"坐大巴"},{"toks":[{"t":"w","s":"骑自行车","py":"qí zì xíng chē","en":"ride a bike"}],"s":"骑自行车"}],"ans":1,"why":"再坐高铁去阳朔 — he took the high-speed train.","en":"How did David go from Guilin to Yangshuo? A. By plane  B. By high-speed train  C. By coach  D. By bicycle","score":3},{"no":4,"q":[{"t":"w","s":"关于","py":"guān yú","en":"about; regarding"},{"t":"w","s":"大卫","py":"dà wèi","en":"David (a person's name)"},{"t":"w","s":"住","py":"zhù","en":"live; stay"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"地方","py":"dì fāng","en":"place"},{"t":"p","s":"，"},{"t":"w","s":"下","py":"xià","en":"down; under"},{"t":"w","s":"面","py":"miàn","en":"side; face; surface"},{"t":"w","s":"哪","py":"nǎ","en":"which"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"项","py":"xiàng","en":"item; item of sports"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"对","py":"duì","en":"to; towards; correct"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"p","s":"？"}],"opts":[{"toks":[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"住","py":"zhù","en":"live; stay"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"大","py":"dà","en":"big; large"},{"t":"w","s":"酒店","py":"jiǔ diàn","en":"hotel"}],"s":"他住在大酒店"},{"toks":[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"住","py":"zhù","en":"live; stay"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"朋友","py":"péng yǒu","en":"friend"},{"t":"w","s":"家","py":"jiā","en":"home; family"}],"s":"他住在朋友家"},{"toks":[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"提前","py":"tí qián","en":"in advance"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"网上","py":"wǎng shàng","en":"online"},{"t":"w","s":"找","py":"zhǎo","en":"look for"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"民宿","py":"mín sù","en":"homestay; guesthouse"}],"s":"他提前在网上找了民宿"},{"toks":[{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"住","py":"zhù","en":"live; stay"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"旅行团","py":"lǚ xíng tuán","en":"tour group"},{"t":"w","s":"安排","py":"ān pái","en":"arrange"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"饭","py":"fàn","en":"meal; rice"},{"t":"w","s":"店","py":"diàn","en":"shop; store"}],"s":"他住在旅行团安排的饭店"}],"ans":2,"why":"他没有住大酒店，而是提前在网上找了便宜又舒服的民宿 — he found a homestay online in advance.","en":"Which is correct about where David stayed? A. A big hotel  B. A friend's home  C. A homestay he found online in advance  D. A hotel arranged by the tour group","score":3}]},"p4":[{"toks":[{"t":"w","s":"小文","py":"xiǎo wén","en":"Xiao Wen (a person's name)"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"爱好","py":"ài hào","en":"hobby"},{"t":"w","s":"和","py":"hé","en":"and; with"},{"t":"w","s":"兴趣","py":"xìng qù","en":"interest"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"妈妈","py":"mā mā","en":"mother"},{"t":"w","s":"帮","py":"bāng","en":"help"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"选择","py":"xuǎn zé","en":"choose; choice"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"p","s":"。"},{"t":"w","s":"一开始","py":"yī kāi shǐ","en":"at first"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"常常","py":"cháng cháng","en":"often"},{"t":"w","s":"抱怨","py":"bào yuàn","en":"complain"},{"t":"p","s":"，"},{"t":"w","s":"可是","py":"kě shì","en":"but"},{"t":"w","s":"后来","py":"hòu lái","en":"later; afterwards"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"就","py":"jiù","en":"then; just"},{"t":"w","s":"真的","py":"zhēn de","en":"really; true"},{"t":"w","s":"喜欢","py":"xǐ huān","en":"like"},{"t":"w","s":"钢琴","py":"gāng qín","en":"piano"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"越","py":"yuè","en":"the more"},{"t":"w","s":"学","py":"xué","en":"study; learn"},{"t":"w","s":"越","py":"yuè","en":"the more"},{"t":"w","s":"轻松","py":"qīng sōng","en":"relaxed; easy"},{"t":"p","s":"，"},{"t":"w","s":"越","py":"yuè","en":"the more"},{"t":"w","s":"学","py":"xué","en":"study; learn"},{"t":"w","s":"越","py":"yuè","en":"the more"},{"t":"w","s":"快乐","py":"kuài lè","en":"happiness"},{"t":"p","s":"。"}],"en":"Xiao Wen's hobbies and interests were chosen for her by her mother. At first she often complained, but later she really came to like the piano: the more she learned, the easier and happier it became.","q":[{"t":"p","s":"★"},{"t":"w","s":"小文","py":"xiǎo wén","en":"Xiao Wen (a person's name)"},{"t":"w","s":"现在","py":"xiàn zài","en":"now"},{"t":"p","s":"："}],"opts":[{"toks":[{"t":"w","s":"常常","py":"cháng cháng","en":"often"},{"t":"w","s":"抱怨","py":"bào yuàn","en":"complain"}],"s":"常常抱怨"},{"toks":[{"t":"w","s":"开始","py":"kāi shǐ","en":"begin; start"},{"t":"w","s":"学","py":"xué","en":"study; learn"},{"t":"w","s":"钢琴","py":"gāng qín","en":"piano"}],"s":"开始学钢琴"},{"toks":[{"t":"w","s":"要","py":"yào","en":"want; need; will"},{"t":"w","s":"买","py":"mǎi","en":"buy"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"架","py":"jià","en":"(measure word for pianos/planes)"},{"t":"w","s":"钢琴","py":"gāng qín","en":"piano"}],"s":"要买一架钢琴"},{"toks":[{"t":"w","s":"学","py":"xué","en":"study; learn"},{"t":"w","s":"钢琴","py":"gāng qín","en":"piano"},{"t":"w","s":"感","py":"gǎn","en":"feel; sense"},{"t":"w","s":"到","py":"dào","en":"to; until"},{"t":"w","s":"快乐","py":"kuài lè","en":"happiness"}],"s":"学钢琴感到快乐"}],"ans":3,"why":"现在 she really enjoys the piano (越学越快乐) — the complaining belongs to the beginning.","qen":"★Xiao Wen now: A. often complains  B. is starting to learn the piano  C. wants to buy a piano  D. feels happy learning the piano","score":2},{"toks":[{"t":"w","s":"买衣服","py":"mǎi yī fú","en":"buy clothes"},{"t":"w","s":"只","py":"zhǐ","en":"only"},{"t":"w","s":"考虑","py":"kǎo lǜ","en":"consider"},{"t":"w","s":"便宜","py":"pián yi","en":"cheap"},{"t":"w","s":"当然","py":"dāng rán","en":"of course"},{"t":"w","s":"不好","py":"bù hǎo","en":"not good; in a bad mood"},{"t":"p","s":"，"},{"t":"w","s":"但是","py":"dàn shì","en":"but; however"},{"t":"w","s":"也","py":"yě","en":"also; too"},{"t":"w","s":"不一定","py":"bù yí dìng","en":"not necessarily"},{"t":"w","s":"非","py":"fēi","en":"not; have to"},{"t":"w","s":"买","py":"mǎi","en":"buy"},{"t":"w","s":"名牌","py":"míng pái","en":"famous brand; name brand"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"可","py":"kě","en":"can; may"},{"t":"p","s":"。"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"买衣服","py":"mǎi yī fú","en":"buy clothes"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"标准","py":"biāo zhǔn","en":"standard; criterion"},{"t":"p","s":"，"},{"t":"w","s":"第一","py":"dì yī","en":"first"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"看","py":"kàn","en":"look; watch; see"},{"t":"w","s":"穿着","py":"chuān zhe","en":"wearing; dress"},{"t":"w","s":"舒服","py":"shū fú","en":"comfortable"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"舒服","py":"shū fú","en":"comfortable"},{"t":"p","s":"，"},{"t":"w","s":"第","py":"dì","en":"(ordinal prefix)"},{"t":"w","s":"二","py":"èr","en":"two"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"质量","py":"zhì liàng","en":"quality"},{"t":"w","s":"好","py":"hǎo","en":"good; well"},{"t":"w","s":"不好","py":"bù hǎo","en":"not good; in a bad mood"},{"t":"p","s":"，"},{"t":"w","s":"第","py":"dì","en":"(ordinal prefix)"},{"t":"w","s":"三","py":"sān","en":"three"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"价钱","py":"jià qián","en":"price"},{"t":"w","s":"合适","py":"hé shì","en":"suitable"},{"t":"w","s":"不合适","py":"bù hé shì","en":"not suitable"},{"t":"p","s":"。"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"什么","py":"shén me","en":"what"},{"t":"w","s":"牌子","py":"pái zi","en":"brand"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"p","s":"，"},{"t":"w","s":"样子","py":"yàng zi","en":"style; look"},{"t":"w","s":"时髦","py":"shí máo","en":"fashionable"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"时髦","py":"shí máo","en":"fashionable"},{"t":"p","s":"，"},{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"都","py":"dōu","en":"all; both"},{"t":"w","s":"不在乎","py":"bù zài hū","en":"not care about"},{"t":"p","s":"。"}],"en":"It is certainly not good to consider only whether clothes are cheap, but you do not have to buy famous brands either. My standards for buying clothes: first, whether they are comfortable to wear; second, whether the quality is good; third, whether the price is suitable. I do not care what brand they are or whether the style is fashionable.","q":[{"t":"p","s":"★"},{"t":"w","s":"这","py":"zhè","en":"this"},{"t":"w","s":"段","py":"duàn","en":"paragraph"},{"t":"w","s":"话","py":"huà","en":"word; speech"},{"t":"w","s":"主","py":"zhǔ","en":"main; host"},{"t":"w","s":"要","py":"yào","en":"want; need; will"},{"t":"w","s":"意思","py":"yì si","en":"meaning"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"什么","py":"shén me","en":"what"},{"t":"p","s":"？"}],"opts":[{"toks":[{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"买衣服","py":"mǎi yī fú","en":"buy clothes"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"标准","py":"biāo zhǔn","en":"standard; criterion"}],"s":"我买衣服的标准"},{"toks":[{"t":"w","s":"我","py":"wǒ","en":"I; me"},{"t":"w","s":"买","py":"mǎi","en":"buy"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"衣服","py":"yī fú","en":"clothes"},{"t":"w","s":"比较","py":"bǐ jiào","en":"relatively; fairly"},{"t":"w","s":"贵","py":"guì","en":"expensive"}],"s":"我买的衣服比较贵"},{"toks":[{"t":"w","s":"名牌","py":"míng pái","en":"famous brand; name brand"},{"t":"w","s":"衣服","py":"yī fú","en":"clothes"},{"t":"w","s":"质量","py":"zhì liàng","en":"quality"},{"t":"w","s":"更","py":"gèng","en":"more; even more"},{"t":"w","s":"可","py":"kě","en":"can; may"},{"t":"w","s":"靠","py":"kào","en":"lean on; rely on"}],"s":"名牌衣服质量更可靠"},{"toks":[{"t":"w","s":"名牌","py":"míng pái","en":"famous brand; name brand"},{"t":"w","s":"衣服","py":"yī fú","en":"clothes"},{"t":"w","s":"在","py":"zài","en":"at"},{"t":"w","s":"中国","py":"zhōng guó","en":"China"},{"t":"w","s":"受","py":"shòu","en":"receive; suffer"},{"t":"w","s":"欢迎","py":"huān yíng","en":"welcome"}],"s":"名牌衣服在中国受欢迎"}],"ans":0,"why":"The whole paragraph lists the speaker's three standards for buying clothes — the main idea is 我买衣服的标准.","qen":"★What is the main idea of this paragraph? A. My standards for buying clothes  B. My clothes are quite expensive  C. Brand clothes are more reliable  D. Brand clothes are popular in China","score":2},{"toks":[{"t":"w","s":"小雪","py":"xiǎo xuě","en":"Xiao Xue (a person's name)"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"家","py":"jiā","en":"home; family"},{"t":"w","s":"公司","py":"gōng sī","en":"company"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"职员","py":"zhí yuán","en":"office worker; clerk"},{"t":"p","s":"，"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"p","s":"i"},{"t":"w","s":"人","py":"rén","en":"person; people"},{"t":"p","s":"，30"},{"t":"w","s":"岁","py":"suì","en":"years old"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"w","s":"还","py":"hái","en":"still; also"},{"t":"w","s":"没有","py":"méi yǒu","en":"not have; there is not"},{"t":"w","s":"男朋友","py":"nán péng yǒu","en":"boyfriend"},{"t":"p","s":"。"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"父母","py":"fù mǔ","en":"parents"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"发愁","py":"fā chóu","en":"worry about"},{"t":"p","s":"，"},{"t":"w","s":"安排","py":"ān pái","en":"arrange"},{"t":"w","s":"她","py":"tā","en":"she; her"},{"t":"w","s":"跟","py":"gēn","en":"with; follow"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"个","py":"gè","en":"(measure word)"},{"t":"w","s":"姓张","py":"xìng zhāng","en":"surnamed Zhang"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"人","py":"rén","en":"person; people"},{"t":"w","s":"相亲","py":"xiāng qīn","en":"blind date"},{"t":"p","s":"。"},{"t":"w","s":"见面","py":"jiàn miàn","en":"meet"},{"t":"w","s":"以后","py":"yǐ hòu","en":"after; from now on"},{"t":"p","s":"，"},{"t":"w","s":"小雪","py":"xiǎo xuě","en":"Xiao Xue (a person's name)"},{"t":"w","s":"发现","py":"fā xiàn","en":"find out; discover"},{"t":"w","s":"他们","py":"tā men","en":"they; them"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"性格","py":"xìng gé","en":"personality; character"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"不一样","py":"bù yí yàng","en":"not the same; different"},{"t":"p","s":"，"},{"t":"w","s":"觉得","py":"jué de","en":"feel; think"},{"t":"w","s":"不合适","py":"bù hé shì","en":"not suitable"},{"t":"p","s":"。"}],"en":"Xiao Xue is a clerk in a company and an introvert. She is thirty and still has no boyfriend. Her parents worry a lot and arranged a blind date with a man surnamed Zhang. After they met, Xiao Xue found their personalities very different and felt they were not suitable.","q":[{"t":"p","s":"★"},{"t":"w","s":"下","py":"xià","en":"down; under"},{"t":"w","s":"面","py":"miàn","en":"side; face; surface"},{"t":"w","s":"哪","py":"nǎ","en":"which"},{"t":"w","s":"一","py":"yī","en":"one"},{"t":"w","s":"项","py":"xiàng","en":"item; item of sports"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"w","s":"对","py":"duì","en":"to; towards; correct"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"p","s":"？"}],"opts":[{"toks":[{"t":"w","s":"张","py":"zhāng","en":"surname Zhang; (measure word for flat things)"},{"t":"w","s":"先","py":"xiān","en":"first"},{"t":"w","s":"生","py":"shēng","en":"born; life"},{"t":"w","s":"是","py":"shì","en":"to be"},{"t":"p","s":"i"},{"t":"w","s":"人","py":"rén","en":"person; people"}],"s":"张先生是i人"},{"toks":[{"t":"w","s":"张","py":"zhāng","en":"surname Zhang; (measure word for flat things)"},{"t":"w","s":"先","py":"xiān","en":"first"},{"t":"w","s":"生","py":"shēng","en":"born; life"},{"t":"w","s":"性格","py":"xìng gé","en":"personality; character"},{"t":"w","s":"开","py":"kāi","en":"open; start"},{"t":"w","s":"朗","py":"lǎng","en":"outgoing; bright"}],"s":"张先生性格开朗"},{"toks":[{"t":"w","s":"小雪","py":"xiǎo xuě","en":"Xiao Xue (a person's name)"},{"t":"w","s":"为","py":"wèi","en":"for"},{"t":"w","s":"找","py":"zhǎo","en":"look for"},{"t":"w","s":"男朋友","py":"nán péng yǒu","en":"boyfriend"},{"t":"w","s":"发愁","py":"fā chóu","en":"worry about"}],"s":"小雪为找男朋友发愁"},{"toks":[{"t":"w","s":"他们","py":"tā men","en":"they; them"},{"t":"w","s":"相","py":"xiāng","en":"each other; mutual"},{"t":"w","s":"处","py":"chù","en":"place; point"},{"t":"w","s":"不","py":"bù","en":"not"},{"t":"w","s":"错","py":"cuò","en":"wrong"}],"s":"他们相处不错"}],"ans":2,"why":"The text says 她的父母很发愁 about her having no boyfriend, so option C is closest to the original; A and B are not mentioned, and D contradicts 觉得不合适.","qen":"★Which statement is correct? A. Mr Zhang is an introvert  B. Mr Zhang is outgoing  C. Xiao Xue worries about finding a boyfriend  D. They get along well","score":2},{"toks":[{"t":"w","s":"小张","py":"xiǎo zhāng","en":"Xiao Zhang (a person's name)"},{"t":"w","s":"最近","py":"zuì jìn","en":"recently"},{"t":"w","s":"压力","py":"yā lì","en":"pressure; stress"},{"t":"w","s":"大","py":"dà","en":"big; large"},{"t":"p","s":"，"},{"t":"w","s":"胃口","py":"wèi kǒu","en":"appetite"},{"t":"w","s":"也","py":"yě","en":"also; too"},{"t":"w","s":"不好","py":"bù hǎo","en":"not good; in a bad mood"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"的","py":"de","en":"possessive / attributive particle (de)"},{"t":"w","s":"朋友","py":"péng yǒu","en":"friend"},{"t":"w","s":"建议","py":"jiàn yì","en":"suggest; advice"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"p","s":"，"},{"t":"w","s":"可是","py":"kě shì","en":"but"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"觉得","py":"jué de","en":"feel; think"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"},{"t":"w","s":"太累","py":"tài lèi","en":"too tired"},{"t":"w","s":"了","py":"le","en":"completed"},{"t":"p","s":"，"},{"t":"w","s":"很","py":"hěn","en":"very"},{"t":"w","s":"难","py":"nán","en":"hard; difficult"},{"t":"w","s":"坚持","py":"jiān chí","en":"persist; stick to"},{"t":"w","s":"下来","py":"xià lái","en":"come down"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"想","py":"xiǎng","en":"think; want"},{"t":"w","s":"下午","py":"xià wǔ","en":"afternoon"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"看医生","py":"kàn yī shēng","en":"see a doctor"},{"t":"p","s":"。"},{"t":"w","s":"朋友","py":"péng yǒu","en":"friend"},{"t":"w","s":"建议","py":"jiàn yì","en":"suggest; advice"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"骑车","py":"qí chē","en":"ride a bike"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"w","s":"医院","py":"yī yuàn","en":"hospital"},{"t":"p","s":"，"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"说","py":"shuō","en":"speak; say"},{"t":"w","s":"他","py":"tā","en":"he; him"},{"t":"w","s":"要","py":"yào","en":"want; need; will"},{"t":"w","s":"打车","py":"dǎ chē","en":"take a taxi"},{"t":"w","s":"去","py":"qù","en":"go"},{"t":"p","s":"。"}],"en":"Xiao Zhang has been under great pressure recently and has no appetite. His friend suggests he exercise more, but he thinks exercise is too tiring and hard to keep up, and he wants to see a doctor in the afternoon. His friend suggests cycling to the hospital; he says he will take a taxi.","q":[{"t":"p","s":"★"},{"t":"w","s":"小张","py":"xiǎo zhāng","en":"Xiao Zhang (a person's name)"},{"t":"w","s":"接下来","py":"jiē xià lái","en":"next; afterwards"},{"t":"w","s":"会","py":"huì","en":"can; know how to"},{"t":"w","s":"做什么","py":"zuò shén me","en":"what to do"},{"t":"p","s":"？"}],"opts":[{"toks":[{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"运动","py":"yùn dòng","en":"exercise; sports"}],"s":"多运动"},{"toks":[{"t":"w","s":"多","py":"duō","en":"many; much; how"},{"t":"w","s":"吃","py":"chī","en":"eat"},{"t":"w","s":"饭","py":"fàn","en":"meal; rice"}],"s":"多吃饭"},{"toks":[{"t":"w","s":"看医生","py":"kàn yī shēng","en":"see a doctor"}],"s":"看医生"},{"toks":[{"t":"w","s":"骑车","py":"qí chē","en":"ride a bike"}],"s":"骑车"}],"ans":2,"why":"他想下午去看医生 — so next he will see a doctor (not exercise, not cycle).","qen":"★What will Xiao Zhang do next? A. Exercise more  B. Eat more  C. See a doctor  D. Cycle","score":2}],"meta":{"title":"Reading Skills and Use of Language","total":50,"weights":[["Task 1  Vocabulary & grammar cloze",10,"10 题 × 1 分"],["Task 2  Q&A on the dialogue (answer in English)",12,"4 题 × 3 分"],["Task 2  Write a WeChat message (about 40 characters)",4,"1 题 × 4 分"],["Task 3  Give a title (≤8 characters)",4,"1 题 × 4 分"],["Task 3  Multiple choice on the passage",12,"4 题 × 3 分"],["Task 4  Choose the correct answer",8,"4 题 × 2 分"]]}};
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toksHTML(toks){
+  return toks.map(t => t.t === 'p'
+    ? esc(t.s)
+    : '<span class="w" data-py="' + esc(t.py || '') + '" data-en="' + esc(t.en || '') + '">' + esc(t.s) + '</span>'
+  ).join('');
+}
+function wordsOf(toks){ return toks.filter(t => t.t === 'w'); }
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+
+/* ---------- 状态 ---------- */
+const state = { help:false, en:false, seen:new Map(), answered:new Set(), tab:'s-intro',
+  exam:{ running:false, timer:null, left:0, dur:20, picked:[], choices:{}, grades:{}, submitted:false } };
+
+/* 客观题预处理：填空的正确答案下标 */
+DATA.p1.forEach(p => { p.__ci = p.opts.findIndex(o => o.s === p.ans); });
+const TOTAL_Q = DATA.p1.length + DATA.p2.qs.length + 1 + 1 + DATA.p3.mc.length + DATA.p4.length;  // 46 题（36 选词 + 4 问答 + 1 微信 + 1 标题 + 4 短文选择 + 4 语句理解）
+
+/* ---------- 记忆：已收集的词 ---------- */
+const LS_KEY = 'hanyu_reading_seen_v1';
+function loadSeen(){
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) JSON.parse(raw).forEach(x => state.seen.set(x.s, x)); } catch(e){}
+}
+function saveSeen(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(Array.from(state.seen.values()))); } catch(e){}
+}
+function record(s, py, en, miss){
+  if (!s) return;
+  const has = state.seen.has(s);
+  if (has){
+    const it = state.seen.get(s);
+    it.n = (it.n || 1) + 1;
+    if (miss) it.miss = true;
+  } else {
+    state.seen.set(s, { s:s, py:py, en:en, n:1, miss: !!miss });
+  }
+  saveSeen(); updateCount();
+  if (!has || miss) renderCards();
+}
+
+/* ---------- 帮助与英文开关 ---------- */
+const tipEl = $('#tip');
+function showTip(el, s, py, en){
+  tipEl.innerHTML = '<div class="tpy">' + esc(py) + '</div>' + (en ? '<div class="ten">' + esc(en) + '</div>' : '') ;
+  tipEl.style.display = 'block';
+  const r = el.getBoundingClientRect();
+  const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  let left = r.left + r.width / 2 - tw / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - tw - 8));
+  let top = r.bottom + 8;
+  if (top + th > window.innerHeight - 8) top = r.top - th - 8;
+  tipEl.style.left = left + 'px';
+  tipEl.style.top = Math.max(8, top) + 'px';
+}
+function hideTip(){ tipEl.style.display = 'none'; }
+document.addEventListener('mouseover', function(e){
+  if (!state.help) return;
+  const w = e.target.closest ? e.target.closest('.w') : null;
+  if (!w || !w.dataset.py) return;
+  const s = w.textContent;
+  showTip(w, s, w.dataset.py, w.dataset.en || '');
+  record(s, w.dataset.py, w.dataset.en || '');
+});
+document.addEventListener('mouseout', function(e){
+  if (e.target.closest && e.target.closest('.w')) hideTip();
+});
+document.addEventListener('touchstart', function(e){
+  if (!state.help) return;
+  const w = e.target.closest ? e.target.closest('.w') : null;
+  if (!w || !w.dataset.py) return;
+  const s = w.textContent;
+  showTip(w, s, w.dataset.py, w.dataset.en || '');
+  record(s, w.dataset.py, w.dataset.en || '');
+}, { passive:true });
+
+function refreshHelpUI(){
+  $('#helpBtn').classList.toggle('on', state.help);
+  document.body.classList.toggle('help-on', state.help);
+  $('#helpState').innerHTML = '帮助功能当前：<b>' + (state.help ? '开启（滑到字词看拼音＋英文）' : '关闭') + '</b>。'
+    + (state.help ? '鼠标滑过任何字词都会出现拼音和英文。' : '打开顶部「帮助 Help」后，滑到任何一个字或词都会显示拼音和英文意思。');
+  hideTip();
+}
+$('#helpBtn').addEventListener('click', function(){
+  if (state.tab === 's-exam'){
+    alert('考试模式不提供帮助功能（No help in the mock exam）。请回到练习模式再打开帮助。');
+    return;
+  }
+  state.help = !state.help;
+  refreshHelpUI();
+});
+$('#enBtn').addEventListener('click', function(){
+  state.en = !state.en;
+  document.body.classList.toggle('en-on', state.en);
+  this.classList.toggle('on', state.en);
+});
+
+/* ---------- 导航 ---------- */
+$$('nav a').forEach(a => a.addEventListener('click', function(){
+  const t = this.dataset.t;
+  state.tab = t;
+  $$('nav a').forEach(x => x.classList.toggle('active', x === this));
+  $$('main section').forEach(s => s.classList.toggle('active', s.id === t));
+  if (t === 's-exam') { state.help = false; refreshHelpUI(); }
+  if (t === 's-cards') renderCards();
+}));
+$('#jumpCards').addEventListener('click', function(){ $('nav a[data-t="s-cards"]').click(); });
+
+$$('.fold').forEach(h => h.addEventListener('click', function(){
+  this.parentNode.classList.toggle('folded');
+}));
+
+/* ---------- 概览表 ---------- */
+(function(){
+  const tb = $('#wtBody');
+  DATA.meta.weights.forEach(w => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + esc(w[0]) + '<div class="en">' + esc(w[2]) + '</div></td><td>' + w[1] + ' 分</td>';
+    tb.appendChild(tr);
+  });
+})();
+
+/* ---------- 渲染：练习模式 ---------- */
+function clozeHTML(item, idx){
+  let line = item.parts.map(p => Array.isArray(p) ? toksHTML(p) : '<span class="blank">＿＿＿＿</span>').join('');
+  return '<div class="qcard" data-idx="' + idx + '">'
+    + '<div class="qtxt"><span class="qno">' + item.no + '</span>' + line + '</div>'
+    + '<div class="en">' + esc(item.en) + '</div>'
+    + '<div class="opts">' + item.opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + toksHTML(o.toks) + '</button>').join('') + '</div>'
+    + '<div class="fb hidden"></div></div>';
+}
+function mcHTML(item, prefix, idx){
+  return '<div class="qcard" data-idx="' + idx + '" data-prefix="' + prefix + '">'
+    + '<div class="qtxt"><span class="qno">' + item.no + '</span>' + toksHTML(item.q) + '</div>'
+    + '<div class="en">' + esc(item.en) + '</div>'
+    + '<div class="opts">' + item.opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + toksHTML(o.toks) + '</button>').join('') + '</div>'
+    + '<div class="fb hidden"></div></div>';
+}
+function qaHTML(item, idx){
+  return '<div class="qcard" data-idx="' + idx + '">'
+    + '<div class="qtxt"><span class="qno">' + item.no + '</span>' + toksHTML(item.q) + '</div>'
+    + '<div class="en">' + esc(item.en) + '</div>'
+    + '<textarea class="ta" rows="2" placeholder="用英语回答 Write your answer in English…"></textarea>'
+    + '<div class="row"><button class="btn ghost" data-act="check">对照参考答案 Check</button><span class="tag">' + item.score + ' 分</span></div>'
+    + '<div class="refbox hidden"><div class="refline"><b>参考答案 Reference:</b> ' + toksHTML(item.ref) + '</div>'
+    + '<div class="selfgrade">自批 Self-grade：<button class="sg" data-g="1">全对 Full ' + item.score + '</button><button class="sg" data-g="0.5">部分 Partly ' + (item.score / 2) + '</button><button class="sg" data-g="0">没答对 Missed 0</button></div></div>'
+    + '</div>';
+}
+function writeHTML(item){
+  return '<div class="qcard" data-idx="0" data-kind="write">'
+    + '<div class="qtxt"><span class="qno">✎</span>' + toksHTML(item.prompt) + '</div>'
+    + '<div class="en">' + esc(item.en) + '</div>'
+    + '<textarea class="ta" rows="3" placeholder="写一条微信，约 40 字 Write about 40 characters…"></textarea>'
+    + '<div class="row"><button class="btn ghost" data-act="check">对照参考答案 Check</button><span class="tag">' + item.score + ' 分</span></div>'
+    + '<div class="refbox hidden"><div class="refline"><b>参考答案 Reference:</b> ' + toksHTML(item.ref) + '</div>'
+    + '<div class="en">' + esc(item.note_en) + '</div><div class="en">' + esc(item.note) + '</div>'
+    + '<div class="selfgrade">自批 Self-grade：<button class="sg" data-g="1">全对 Full ' + item.score + '</button><button class="sg" data-g="0.5">部分 Partly ' + (item.score / 2) + '</button><button class="sg" data-g="0">没答对 Missed 0</button></div></div>'
+    + '</div>';
+}
+function titleHTML(item){
+  return '<div class="qcard" data-idx="0" data-kind="title">'
+    + '<div class="qtxt"><span class="qno">✎</span>' + toksHTML(item.prompt) + '</div>'
+    + '<div class="en">' + esc(item.en) + '</div>'
+    + '<input class="ta" id="titleInput" type="text" placeholder="写下你的题目，不超过 8 个汉字（Write a title, ≤8 characters）">'
+    + '<div class="row"><button class="btn ghost" data-act="check">对照参考答案 Check</button><span class="tag">' + item.score + ' 分</span></div>'
+    + '<div class="refbox hidden"><div class="refline"><b>参考答案 Reference:</b> ' + toksHTML(item.ref) + '</div>'
+    + '<div class="en">' + esc(item.note_en) + '</div><div class="en">' + esc(item.note) + '</div>'
+    + '<div class="selfgrade">自批 Self-grade：<button class="sg" data-g="1">全对 Full ' + item.score + '</button><button class="sg" data-g="0.5">部分 Partly ' + (item.score / 2) + '</button><button class="sg" data-g="0">没答对 Missed 0</button></div></div>'
+    + '</div>';
+}
+function dialogueHTML(withEn){
+  return DATA.p2.dialogue.map(d =>
+    '<div class="turn"><span class="who">' + esc(d.who) + '</span><div>' + toksHTML(d.toks) + '</div>' + (withEn ? '<div class="en">' + esc(d.en) + '</div>' : '') + '</div>'
+  ).join('');
+}
+function passageHTML(withEn){
+  return '<div class="passage">' + DATA.p3.passage.map((p, i) =>
+    '<p><span class="qno">' + (i + 1) + '</span>' + toksHTML(p.toks) + (withEn ? '<span class="en">' + esc(p.en) + '</span>' : '') + '</p>'
+  ).join('') + '</div>';
+}
+
+function renderPractice(){
+  $('#pracA').innerHTML = DATA.p1.map((it, i) => clozeHTML(it, i)).join('');
+  $('#pracB1').innerHTML = '<h4 class="sub">对话 Dialogue</h4>' + dialogueHTML(true);
+  $('#pracB2').innerHTML = '<h4 class="sub">Exercise 1　用英语回答问题 Answer in English</h4>'
+    + DATA.p2.qs.map((q, i) => qaHTML(q, i)).join('')
+    + '<h4 class="sub">Exercise 2　写一条微信 Write a WeChat message</h4>' + writeHTML(DATA.p2.write);
+  $('#pracC1').innerHTML = '<h4 class="sub">短文 Passage</h4>' + passageHTML(true);
+  $('#pracC2').innerHTML = '<h4 class="sub">Exercise 1　给短文起题目 Give a title</h4>' + titleHTML(DATA.p3.title)
+    + '<h4 class="sub">Exercise 2　选择正确答案 Multiple choice</h4>' + DATA.p3.mc.map((m, i) => mcHTML(m, 'p3mc', i)).join('');
+  $('#pracD').innerHTML = DATA.p4.map((p, i) =>
+    '<div class="qcard" data-idx="' + i + '" data-prefix="p4">'
+    + '<div class="qtxt">' + toksHTML(p.toks) + '</div><span class="en">' + esc(p.en) + '</span>'
+    + '<div class="qtxt" style="margin-top:6px"><span class="qno">' + (i + 1) + '</span>' + toksHTML(p.q) + '</div>'
+    + '<div class="opts">' + p.opts.map((o, j) => '<button class="opt" data-i="' + j + '">' + toksHTML(o.toks) + '</button>').join('') + '</div>'
+    + '<div class="fb hidden"></div></div>'
+  ).join('');
+}
+
+/* 客观题判定（练习模式） */
+function markAnswered(key){
+  state.answered.add(key);
+  updateProgress();
+}
+function updateProgress(){
+  $('#pracProgress').textContent = '练习进度 Progress：' + state.answered.size + ' / ' + TOTAL_Q;
+  if (state.answered.size >= TOTAL_Q && TOTAL_Q > 0){
+    $('#doneText').innerHTML = '你已收集 <b>' + state.seen.size + '</b> 个字词的闪卡。做完的题一共 ' + TOTAL_Q + ' 题，全部完成。';
+    $('#doneTip').classList.remove('hidden');
+  }
+}
+function bindChoice(root, getItem, keyOf, kind){
+  root.querySelectorAll('.qcard').forEach(card => {
+    card.addEventListener('click', function(e){
+      const btn = e.target.closest('.opt');
+      if (!btn || card.classList.contains('locked')) return;
+      const item = getItem(card);
+      if (!item) return;
+      const chosen = +btn.dataset.i;
+      const rightIdx = kind === 'cloze' ? item.__ci : item.ans;
+      const fb = card.querySelector('.fb');
+      if (chosen === rightIdx){
+        btn.classList.add('ok');
+        card.classList.add('locked');
+        const blank = card.querySelector('.blank');
+        if (blank){
+          const o = item.opts[chosen];
+          const py = o.toks.filter(t => t.py).map(t => t.py).join(' ');
+          const en = o.toks.filter(t => t.en).map(t => t.en).join('; ');
+          blank.innerHTML = '<span class="w" data-py="' + esc(py) + '" data-en="' + esc(en) + '">' + esc(o.s) + '</span>';
+          blank.classList.add('filled');
+        }
+        fb.className = 'fb ok';
+        fb.innerHTML = '✅ Correct! <b>' + esc(item.ans) + '</b><br>' + esc(item.why);
+        if (card.dataset.missed === '1'){
+          const rt = item.opts[rightIdx];
+          if (rt){
+            const rpy = rt.toks.filter(t => t.py).map(t => t.py).join(' ');
+            const ren = rt.toks.filter(t => t.en).map(t => t.en).join('; ');
+            record(rt.s, rpy, ren, true);
+          }
+        }
+        markAnswered(keyOf(card));
+      } else {
+        btn.classList.add('bad');
+        card.dataset.missed = '1';
+        fb.className = 'fb bad';
+        fb.innerHTML = '❌ Not this one — try again. 再试一次。';
+      }
+    });
+  });
+}
+
+/* 主观题：自批 */
+function bindSelfGrade(root, keyOf){
+  root.querySelectorAll('.qcard').forEach(card => {
+    const btn = card.querySelector('[data-act="check"]');
+    if (btn) btn.addEventListener('click', function(){ card.querySelector('.refbox').classList.remove('hidden'); });
+    card.querySelectorAll('.sg').forEach(sg => sg.addEventListener('click', function(){
+      card.querySelectorAll('.sg').forEach(x => x.classList.remove('on'));
+      this.classList.add('on');
+      card.dataset.grade = this.dataset.g;
+      markAnswered(keyOf(card));
+    }));
+  });
+}
+
+/* ---------- 考试模式 ---------- */
+function examClozeHTML(item, idx, num){
+  let line = item.parts.map(p => Array.isArray(p) ? toksHTML(p) : '<span class="blank" data-blank="' + idx + '">＿＿＿＿</span>').join('');
+  return '<div class="qcard" data-ekind="cloze" data-idx="' + idx + '">'
+    + '<div class="qtxt"><span class="qno">' + (num + 1) + '</span>' + line + '</div>'
+    + '<div class="opts">' + item.opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + toksHTML(o.toks) + '</button>').join('') + '</div>'
+    + '<div class="fb hidden"></div></div>';
+}
+function examMcHTML(item, ekey, idx, num){
+  return '<div class="qcard" data-ekind="mc" data-ekey="' + ekey + '" data-idx="' + idx + '">'
+    + '<div class="qtxt"><span class="qno">' + num + '</span>' + toksHTML(item.q) + '</div>'
+    + '<div class="opts">' + item.opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + toksHTML(o.toks) + '</button>').join('') + '</div>'
+    + '<div class="fb hidden"></div></div>';
+}
+function startExam(){
+  state.exam.running = true; state.exam.submitted = false;
+  state.exam.choices = {}; state.exam.grades = {};
+  state.exam.picked = shuffle(DATA.p1.map((_, i) => i)).slice(0, 10);
+  state.exam.dur = +$('#durSel').value;
+  state.exam.left = state.exam.dur * 60;
+  $('#examResult').innerHTML = '';
+  buildExamBody();
+  $('#startExam').classList.add('hidden');
+  $('#submitExam').classList.remove('hidden');
+  $('#timer').classList.remove('hidden');
+  tickTimer();
+  if (state.exam.timer) clearInterval(state.exam.timer);
+  state.exam.timer = setInterval(tickTimer, 1000);
+  $('#examBody').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function tickTimer(){
+  const m = Math.floor(state.exam.left / 60), s = state.exam.left % 60;
+  const el = $('#timer');
+  el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  el.classList.toggle('low', state.exam.left <= 120);
+  state.exam.left--;
+  if (state.exam.left < 0){ clearInterval(state.exam.timer); submitExam(); }
+}
+function buildExamBody(){
+  let html = '<div class="card"><h3 class="sec">Task 1　选词填空（10 题，每题 1 分）</h3>';
+  html += state.exam.picked.map((pi, n) => examClozeHTML(DATA.p1[pi], pi, n)).join('');
+  html += '</div>';
+
+  html += '<div class="card"><h3 class="sec">Task 2　对话与问答</h3><h4 class="sub">对话 Dialogue</h4>' + dialogueHTML(false);
+  html += '<h4 class="sub">Exercise 1　用英语回答问题（每题 3 分）</h4>';
+  html += DATA.p2.qs.map((q, i) =>
+    '<div class="qcard" data-ekind="qa" data-idx="' + i + '">'
+    + '<div class="qtxt"><span class="qno">' + (i + 1) + '</span>' + toksHTML(q.q) + '</div>'
+    + '<textarea class="ta" rows="2" placeholder="用英语回答 Write your answer in English…"></textarea>'
+    + '<div class="refbox hidden"><div class="refline"><b>参考答案 Reference:</b> ' + toksHTML(q.ref) + '</div>'
+    + '<div class="en">' + esc(q.en) + '</div>'
+    + '<div class="selfgrade">自批 Self-grade：<button class="sg" data-g="1">全对 Full 3</button><button class="sg" data-g="0.5">部分 Partly 1.5</button><button class="sg" data-g="0">没答对 Missed 0</button></div></div></div>'
+  ).join('');
+  html += '<h4 class="sub">Exercise 2　写一条微信（4 分）</h4>'
+    + '<div class="qcard" data-ekind="write" data-idx="0">'
+    + '<div class="qtxt">' + toksHTML(DATA.p2.write.prompt) + '</div>'
+    + '<textarea class="ta" rows="3" placeholder="约 40 个汉字 About 40 characters…"></textarea>'
+    + '<div class="refbox hidden"><div class="refline"><b>参考答案 Reference:</b> ' + toksHTML(DATA.p2.write.ref) + '</div>'
+    + '<div class="en">' + esc(DATA.p2.write.note_en) + '</div>'
+    + '<div class="selfgrade">自批 Self-grade：<button class="sg" data-g="1">全对 Full 4</button><button class="sg" data-g="0.5">部分 Partly 2</button><button class="sg" data-g="0">没答对 Missed 0</button></div></div></div>';
+  html += '</div>';
+
+  html += '<div class="card"><h3 class="sec">Task 3　短文阅读</h3>' + passageHTML(false);
+  html += '<h4 class="sub">Exercise 1　给短文起题目（4 分）</h4>'
+    + '<div class="qcard" data-ekind="title" data-idx="0">'
+    + '<div class="qtxt">' + toksHTML(DATA.p3.title.prompt) + '</div>'
+    + '<input class="ta" type="text" placeholder="不超过 8 个汉字 ≤8 characters">'
+    + '<div class="refbox hidden"><div class="refline"><b>参考答案 Reference:</b> ' + toksHTML(DATA.p3.title.ref) + '</div>'
+    + '<div class="en">' + esc(DATA.p3.title.note_en) + '</div>'
+    + '<div class="selfgrade">自批 Self-grade：<button class="sg" data-g="1">全对 Full 4</button><button class="sg" data-g="0.5">部分 Partly 2</button><button class="sg" data-g="0">没答对 Missed 0</button></div></div></div>';
+  html += '<h4 class="sub">Exercise 2　选择正确答案（每题 3 分）</h4>'
+    + DATA.p3.mc.map((m, i) => examMcHTML(m, 'p3mc', i, i + 1)).join('');
+  html += '</div>';
+
+  html += '<div class="card"><h3 class="sec">Task 4　语句理解（每题 2 分）</h3>'
+    + DATA.p4.map((p, i) =>
+      '<div class="qcard" data-ekind="mc" data-ekey="p4" data-idx="' + i + '">'
+      + '<div class="qtxt">' + toksHTML(p.toks) + '</div>'
+      + '<div class="qtxt" style="margin-top:6px"><span class="qno">' + (i + 1) + '</span>' + toksHTML(p.q) + '</div>'
+      + '<div class="opts">' + p.opts.map((o, j) => '<button class="opt" data-i="' + j + '">' + toksHTML(o.toks) + '</button>').join('') + '</div>'
+      + '<div class="fb hidden"></div></div>'
+    ).join('') + '</div>';
+
+  $('#examBody').innerHTML = html;
+  bindExamChoices();
+}
+function bindExamChoices(){
+  $('#examBody').querySelectorAll('.qcard').forEach(card => {
+    card.addEventListener('click', function(e){
+      const btn = e.target.closest('.opt');
+      if (!btn || card.classList.contains('locked') || state.exam.submitted) return;
+      const kind = card.dataset.ekind;
+      const chosen = +btn.dataset.i;
+      card.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
+      btn.classList.add('sel');
+      if (kind === 'cloze'){
+        const pi = +card.dataset.idx;
+        state.exam.choices['c' + pi] = chosen;
+        const blank = card.querySelector('.blank');
+        const o = DATA.p1[pi].opts[chosen];
+        blank.innerHTML = '<span class="w" data-py="' + esc(o.toks.filter(t => t.py).map(t => t.py).join(' ')) + '" data-en="' + esc(o.toks.filter(t => t.en).map(t => t.en).join('; ')) + '">' + esc(o.s) + '</span>';
+        blank.classList.add('filled');
+      } else {
+        state.exam.choices[kind + card.dataset.ekey + (card.dataset.ekey === 'p3mc' ? card.dataset.idx : card.dataset.idx)] = chosen;
+      }
+    });
+  });
+  $('#examBody').querySelectorAll('.sg').forEach(sg => sg.addEventListener('click', function(){
+    const card = this.closest('.qcard');
+    card.querySelectorAll('.sg').forEach(x => x.classList.remove('on'));
+    this.classList.add('on');
+    state.exam.grades[card.dataset.ekind + card.dataset.idx] = +this.dataset.g;
+  }));
+}
+function submitExam(){
+  if (state.exam.submitted) return;
+  state.exam.submitted = true; state.exam.running = false;
+  if (state.exam.timer) clearInterval(state.exam.timer);
+  $('#submitExam').classList.add('hidden');
+  $('#timer').classList.add('hidden');
+  $('#startExam').classList.remove('hidden');
+
+  let score = 0;
+  const detail = [];
+  /* Task 1：10 题 × 1 分 */
+  let t1 = 0, t1full = 10;
+  state.exam.picked.forEach(pi => {
+    const item = DATA.p1[pi];
+    const card = $('#examBody').querySelector('[data-ekind="cloze"][data-idx="' + pi + '"]');
+    const chosen = state.exam.choices['c' + pi];
+    const ok = chosen === item.__ci;
+    if (ok) { t1++; card.querySelectorAll('.opt')[item.__ci].classList.add('ok'); }
+    else {
+      if (chosen !== undefined && chosen !== null) card.querySelectorAll('.opt')[chosen].classList.add('bad');
+      card.querySelectorAll('.opt')[item.__ci].classList.add('ok');
+    }
+    const fb = card.querySelector('.fb'); fb.classList.remove('hidden');
+    fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+    fb.innerHTML = (ok ? '✅ ' : '❌ ') + 'Correct answer: <b>' + esc(item.ans) + '</b><br>' + esc(item.why);
+  });
+  score += t1; detail.push(['Task 1　选词填空', t1, t1full]);
+
+  /* Task 2 Q&A：4 题 × 3 分（自批） */
+  let t2q = 0;
+  DATA.p2.qs.forEach((q, i) => {
+    const card = $('#examBody').querySelector('[data-ekind="qa"][data-idx="' + i + '"]');
+    const g = state.exam.grades['qa' + i];
+    const got = g === undefined ? 0 : q.score * g;
+    t2q += got;
+    card.querySelector('.refbox').classList.remove('hidden');
+  });
+  detail.push(['Task 2　对话问答 Q&A', t2q, 12]);
+  score += t2q;
+
+  /* Task 2 写作：4 分 */
+  const gw = state.exam.grades['write0'] === undefined ? 0 : 4 * state.exam.grades['write0'];
+  const wcard = $('#examBody').querySelector('[data-ekind="write"]');
+  wcard.querySelector('.refbox').classList.remove('hidden');
+  detail.push(['Task 2　写微信 WeChat message', gw, 4]);
+  score += gw;
+
+  /* Task 3 标题：4 分 */
+  const gt = state.exam.grades['title0'] === undefined ? 0 : 4 * state.exam.grades['title0'];
+  $('#examBody').querySelector('[data-ekind="title"]').querySelector('.refbox').classList.remove('hidden');
+  detail.push(['Task 3　起题目 Title', gt, 4]);
+  score += gt;
+
+  /* Task 3 选择：4 题 × 3 分 */
+  let t3 = 0;
+  DATA.p3.mc.forEach((m, i) => {
+    const card = $('#examBody').querySelector('[data-ekind="mc"][data-ekey="p3mc"][data-idx="' + i + '"]');
+    const chosen = state.exam.choices['mcp3mc' + i];
+    const ok = chosen === m.ans;
+    if (ok) { t3 += 3; card.querySelectorAll('.opt')[m.ans].classList.add('ok'); }
+    else {
+      if (chosen !== undefined && chosen !== null) card.querySelectorAll('.opt')[chosen].classList.add('bad');
+      card.querySelectorAll('.opt')[m.ans].classList.add('ok');
+    }
+    const fb = card.querySelector('.fb'); fb.classList.remove('hidden');
+    fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+    fb.innerHTML = (ok ? '✅ ' : '❌ ') + 'Correct answer: <b>' + esc(m.opts[m.ans].s) + '</b><br>' + esc(m.why);
+  });
+  detail.push(['Task 3　短文选择 Multiple choice', t3, 12]);
+  score += t3;
+
+  /* Task 4：4 题 × 2 分 */
+  let t4 = 0;
+  DATA.p4.forEach((p, i) => {
+    const card = $('#examBody').querySelector('[data-ekind="mc"][data-ekey="p4"][data-idx="' + i + '"]');
+    const chosen = state.exam.choices['mcp4' + i];
+    const ok = chosen === p.ans;
+    if (ok) { t4 += 2; card.querySelectorAll('.opt')[p.ans].classList.add('ok'); }
+    else {
+      if (chosen !== undefined && chosen !== null) card.querySelectorAll('.opt')[chosen].classList.add('bad');
+      card.querySelectorAll('.opt')[p.ans].classList.add('ok');
+    }
+    const fb = card.querySelector('.fb'); fb.classList.remove('hidden');
+    fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+    fb.innerHTML = (ok ? '✅ ' : '❌ ') + 'Correct answer: <b>' + esc(p.opts[p.ans].s) + '</b><br>' + esc(p.why);
+  });
+  detail.push(['Task 4　语句理解 Statements', t4, 8]);
+  score += t4;
+
+  const bars = detail.map(d =>
+    '<div class="bar"><span class="nm">' + d[0] + '</span><span class="pb"><i style="width:' + (d[1] / d[2] * 100) + '%"></i></span><span class="vl">' + d[1] + ' / ' + d[2] + '</span></div>'
+  ).join('');
+  $('#examResult').innerHTML =
+    '<div class="scorebox"><div>你的得分 Your score</div><div class="big">' + score + ' / 50</div>'
+    + '<div style="margin-top:10px">' + bars + '</div>'
+    + '<div class="note" style="margin-top:10px">主观题（问答、写微信、起题目）的分数由你的自批档位算出：全对＝满分，部分＝一半，没答对＝0 分。客观题由系统自动判分。</div>'
+    + '<div class="row"><button class="btn" id="againBtn">再考一次 Try again</button></div></div>';
+  $('#againBtn').addEventListener('click', function(){
+    $('#examBody').innerHTML = ''; $('#examResult').innerHTML = '';
+    startExam();
+  });
+  $('#examResult').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+$('#startExam').addEventListener('click', startExam);
+$('#submitExam').addEventListener('click', function(){
+  if (confirm('确认交卷？未作答的题按 0 分算。Submit the exam?')) submitExam();
+});
+
+/* ---------- 闪卡 ---------- */
+function updateCount(){ $('#cwCount').textContent = state.seen.size; }
+function seenList(){
+  return Array.from(state.seen.values()).slice().sort((a, b) => (b.n || 1) - (a.n || 1));
+}
+function renderCards(){
+  const items = seenList();
+  $('#cwCount').textContent = items.length;
+  const grid = $('#cwGrid');
+  if (!items.length){
+    grid.innerHTML = '<div class="note" style="color:var(--sub)">还没有收集到字词。练习时打开顶部的「帮助 Help」，把鼠标滑过不认识的字或词，它们就会自动出现在这里。</div>';
+  } else {
+    grid.innerHTML = items.map(x =>
+      '<div class="cw"><b>' + esc(x.s) + '</b><span>' + esc(x.py) + '</span><span style="color:var(--sub)">' + esc(x.en || '') + '</span>'
+      + '<span class="cwmeta">' + (x.miss ? '⭐ 错题 · ' : '') + '滑过 ' + (x.n || 1) + ' 次</span></div>'
+    ).join('');
+  }
+  updateProgress();
+}
+let flashIdx = 0, flashFlip = false;
+function renderFlash(){
+  const items = seenList();
+  if (!items.length){ $('#flashWrap').innerHTML = ''; return; }
+  if (flashIdx >= items.length) flashIdx = 0;
+  const it = items[flashIdx];
+  $('#flashWrap').innerHTML =
+    '<div class="flash">'
+    + '<div class="face" id="flashFace">' + esc(it.s) + '</div>'
+    + '<div class="back" id="flashBack" style="visibility:' + (flashFlip ? 'visible' : 'hidden') + '">' + esc(it.py) + '</div>'
+    + '<div class="backen" id="flashBackEn" style="visibility:' + (flashFlip ? 'visible' : 'hidden') + '">' + esc(it.en || '') + '</div>'
+    + '<div class="cap">' + (flashFlip ? '拼音＋英文已显示，再点卡片可遮住' : '点一下卡片显示拼音和英文 · tap to flip') + '</div>'
+    + '<div class="row" style="justify-content:center"><button class="btn ghost" id="fPrev">← 上一个</button>'
+    + '<button class="btn" id="fNext">下一个 →</button><span class="tag">' + (flashIdx + 1) + ' / ' + items.length + '</span></div>'
+    + '</div>';
+  $('#flashFace').addEventListener('click', function(){ flashFlip = !flashFlip; renderFlash(); });
+  $('#fPrev').addEventListener('click', function(){ flashIdx = (flashIdx - 1 + items.length) % items.length; flashFlip = false; renderFlash(); });
+  $('#fNext').addEventListener('click', function(){ flashIdx = (flashIdx + 1) % items.length; flashFlip = false; renderFlash(); });
+}
+$('#reviewBtn').addEventListener('click', function(){
+  if (!state.seen.size){ alert('还没有收集到字词。请先在练习模式打开「帮助 Help」并滑过不认识的字词。'); return; }
+  flashIdx = 0; flashFlip = false; renderFlash();
+  $('#flashWrap').scrollIntoView({ behavior:'smooth', block:'center' });
+});
+$('#clearBtn').addEventListener('click', function(){
+  if (!state.seen.size) return;
+  if (confirm('清空已收集的字词？Clear all collected words?')){ state.seen.clear(); saveSeen(); renderCards(); $('#flashWrap').innerHTML = ''; }
+});
+$('#toCards').addEventListener('click', function(){ $('nav a[data-t="s-cards"]').click(); });
+
+/* ---------- 启动 ---------- */
+loadSeen();
+renderPractice();
+bindChoice($('#pracA'), c => DATA.p1[+c.dataset.idx], c => 'c' + c.dataset.idx, 'cloze');
+bindChoice($('#pracC2'), c => c.dataset.prefix === 'p3mc' ? DATA.p3.mc[+c.dataset.idx] : null, c => 'mc' + c.dataset.prefix + c.dataset.idx, 'mc');
+bindChoice($('#pracD'), c => DATA.p4[+c.dataset.idx], c => 'mcP4' + c.dataset.idx, 'mc');
+bindSelfGrade($('#pracB2'), c => c.dataset.kind ? c.dataset.kind + c.dataset.idx : 'qa' + c.dataset.idx);
+bindSelfGrade($('#pracC2'), c => c.dataset.kind ? 'title' + c.dataset.idx : 'p3mc' + c.dataset.idx);
+renderCards();
+updateProgress();
+</script>
+</body>
+</html>
